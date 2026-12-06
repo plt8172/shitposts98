@@ -1,0 +1,56 @@
+# Weekly: refresh sources/imgflip.json (popular templates) and
+# sources/trends.json (Lemmy top meme titles, inspiration only).
+# The Claude writing task reads these files; it has no open internet itself.
+name: sources
+
+on:
+  schedule:
+    - cron: "27 0 * * 1"   # Mondays 09:27 KST
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-f87d78]   # TEMP: first fetch + previews, removed before merge
+
+permissions:
+  contents: write
+
+concurrency:
+  group: post   # shares the lock with post.yml so their commits never race
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch
+        run: python scripts/fetch_sources.py ${{ github.event_name == 'push' && '--previews /tmp/prev' || '' }}
+      - name: Contact sheets (TEMP)
+        if: github.event_name == 'push'
+        run: |
+          pip install -q pillow
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          files = sorted(Path("/tmp/prev").iterdir())
+          out = Path("_preview"); out.mkdir(exist_ok=True)
+          W, H, cols = 300, 300, 5
+          for s in range(0, len(files), 20):
+              sheet = Image.new("RGB", (W*cols, (H+30)*4), "white")
+              d = ImageDraw.Draw(sheet)
+              for i, f in enumerate(files[s:s+20]):
+                  im = Image.open(f).convert("RGB"); im.thumbnail((W, H))
+                  x, y = (i % cols)*W, (i//cols)*(H+30)
+                  sheet.paste(im, (x, y+30)); d.text((x+4, y+8), f.stem, fill="black")
+              sheet.save(out / f"sheet-{s//20+1}.jpg", quality=80)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "shitposts98-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sources $( [ -d _preview ] && echo _preview )
+          git diff --cached --quiet && exit 0
+          git commit -qm "sources: refresh"
+          git pull -q --rebase && git push -q
