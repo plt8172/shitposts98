@@ -44,6 +44,16 @@ def pending() -> list[Path]:
     return sorted([*common.QUEUE_DIR.glob("*.txt"), *common.QUEUE_DIR.glob("*.json")])
 
 
+def in_review() -> list[Path]:
+    """Memes waiting for Slack approval (scripts/slack_review.py)."""
+    return sorted(common.REVIEW_DIR.glob("*.json"))
+
+
+def _target_dir() -> Path:
+    """New memes wait in review/ for Slack approval when bot.json "approval" is on."""
+    return common.REVIEW_DIR if common.load_config().get("approval") else common.QUEUE_DIR
+
+
 def read_item(path: Path) -> dict:
     """{"text": ...} for a text post; memes add "template" and "texts"."""
     if path.suffix == ".json":
@@ -56,10 +66,10 @@ def _text(path: Path) -> str:
     return read_item(path)["text"]
 
 
-def _new_path(i: int, text: str, suffix: str) -> Path:
+def _new_path(i: int, text: str, suffix: str, folder: Path | None = None) -> Path:
     stamp = datetime.now(KST).strftime("%Y%m%d%H%M%S%f")  # µs: keeps add order
     digest = hashlib.sha1(f"{time.time()}:{i}:{text}".encode()).hexdigest()[:6]
-    return common.QUEUE_DIR / f"{stamp}-{i:02d}-{digest}{suffix}"
+    return (folder or common.QUEUE_DIR) / f"{stamp}-{i:02d}-{digest}{suffix}"
 
 
 def add_meme(template: str, texts: list[str], templates: dict | None = None) -> tuple[str, str | None]:
@@ -75,11 +85,12 @@ def add_meme(template: str, texts: list[str], templates: dict | None = None) -> 
     slots = len(t.get("boxes", [])) if t.get("layout") == "boxes" else 1
     if not texts or len(texts) > slots or not all(texts):
         return text, f"{template} takes 1 to {slots} non-empty caption(s), got {len(texts)}"
-    history = [c["text"] for c in all_cards()] + [_text(p) for p in pending()]
+    history = [c["text"] for c in all_cards()] + [_text(p) for p in pending() + in_review()]
     reason = writer.check(text, history)
     if reason is None:
-        common.QUEUE_DIR.mkdir(parents=True, exist_ok=True)
-        _new_path(0, text, ".json").write_text(
+        folder = _target_dir()
+        folder.mkdir(parents=True, exist_ok=True)
+        _new_path(0, text, ".json", folder).write_text(
             json.dumps({"template": template, "texts": texts}, ensure_ascii=False) + "\n",
             encoding="utf-8")
     return text, reason
@@ -141,15 +152,21 @@ def main() -> None:
     if args.cmd == "meme":
         text, reason = add_meme(args.template, args.texts)
         flat = text.replace("\n", " | ")
-        print(f"REJECTED ({reason}): {flat}" if reason else f"queued meme [{args.template}]: {flat}")
-        print(f"[queue] {len(pending())} item(s) pending")
+        where = "for Slack review" if _target_dir() == common.REVIEW_DIR else "meme"
+        print(f"REJECTED ({reason}): {flat}" if reason else f"queued {where} [{args.template}]: {flat}")
+        print(f"[queue] {len(pending())} approved + {len(in_review())} in review = "
+              f"{len(pending()) + len(in_review())} pending")
         sys.exit(1 if reason else 0)
     for path in pending():
         item = read_item(path)
         kind = f"[{item['template']}] " if "template" in item else ""
         sep = " | " if kind else " / "
         print(f"{path.name}: {kind}{item['text'].replace(chr(10), sep)}")
-    print(f"[queue] {len(pending())} line(s) pending")
+    for path in in_review():
+        item = read_item(path)
+        print(f"{path.name}: (in review) [{item['template']}] {item['text'].replace(chr(10), ' | ')}")
+    print(f"[queue] {len(pending())} approved + {len(in_review())} in review = "
+          f"{len(pending()) + len(in_review())} pending")
 
 
 if __name__ == "__main__":

@@ -18,6 +18,8 @@ Semifeed의 Worker는 **Slack 버튼 콜백을 받으려고** 있어요. 이 봇
 
 드립은 **Claude Code 예약 작업**이 하루 한 번 써서 `queue/`에 커밋해요([`docs/WRITE.md`](docs/WRITE.md)). 처음엔 OpenRouter 무료 모델(`openrouter/free`)이 매번 쓰게 했는데, 모델이 무작위라 말투가 안 맞고 펀치라인 없는 글이 나와서 바꿨어요. 예약 작업은 글만 쓰고, 렌더와 게시는 그대로 Actions가 해요. 그래서 예약 작업에는 Instagram 토큰도, 네트워크 허용도 필요 없고 이 저장소 푸시 권한만 있으면 돼요.
 
+AI 드립은 재미없는 게 많아서 새 밈은 먼저 `review/`에 들어가 Slack으로 미리보기가 오고, ✅ 리액션을 단 것만 `queue/`로 넘어가 게시돼요(❌는 삭제, 설정은 [`docs/SETUP.md`](docs/SETUP.md) 5단계).
+
 큐는 2일치(6줄)를 채워 둬서 예약 작업이 하루 빠져도 게시는 이어져요. 큐가 비면 아무것도 올리지 않고 Slack으로 알려요. `config/bot.json`에서 `"llm_fallback": true`로 바꾸면 큐가 빌 때 예전처럼 LLM API로 쓰고, `"writer": "llm"`으로 바꾸면 예전 방식으로 완전히 돌아가요.
 
 ## 이미지 밈 (템플릿 + 우리가 쓴 문구)
@@ -55,7 +57,9 @@ config/style_examples.txt  말투 기준 문장 — 유머 튜닝은 여기서
 config/banned_words.txt    추가 금지어
 scripts/writer.py          필터 (+ LLM 호출, fallback용)
 scripts/queue_lines.py     드립 큐: 예약 작업이 add, 워크플로가 take
-queue/                     게시 대기 중인 드립 (한 줄 = 한 파일)
+scripts/slack_review.py    Slack 승인: 미리보기 전송, ✅/❌ 리액션 반영
+review/                    Slack 승인을 기다리는 밈 (+ 미리보기 jpg)
+queue/                     승인돼서 게시 대기 중인 밈 (한 개 = 한 파일)
 docs/WRITE.md              Claude 예약 작업이 매일 따르는 절차
 scripts/render.py          텍스트 → 카드 JPEG (Playwright, 폰트 내장)
 scripts/render_meme.py     템플릿 + 문구 → 이미지 밈 JPEG

@@ -18,6 +18,8 @@ CONFIG_DIR = ROOT / "config"
 CARDS_DIR = Path(os.environ.get("CARDS_DIR", ROOT / "cards"))
 STOP_FILE = ROOT / "STOP"
 QUEUE_DIR = Path(os.environ.get("QUEUE_DIR", ROOT / "queue"))
+# Memes waiting for Slack approval (scripts/slack_review.py) before they enter the queue.
+REVIEW_DIR = Path(os.environ.get("REVIEW_DIR", ROOT / "review"))
 
 
 def load_config() -> dict:

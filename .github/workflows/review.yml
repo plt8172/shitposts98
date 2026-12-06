@@ -1,0 +1,70 @@
+# Sends newly written memes to Slack for approval (scripts/slack_review.py).
+# The writing task pushes memes into review/; this renders a preview, pushes it
+# (Slack loads the image from raw.githubusercontent.com) and posts it to the
+# review channel. React ✅ to approve or ❌ to reject; post.yml applies the
+# reactions before each post, and so does every run of this workflow.
+name: review
+
+on:
+  push:
+    branches: [main]
+    paths: ["review/*.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: post   # same group as post.yml: never edit review/ and queue/ at the same time
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+      SLACK_REVIEW_CHANNEL: ${{ secrets.SLACK_REVIEW_CHANNEL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq fonts-noto-color-emoji
+          pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Apply earlier approvals
+        continue-on-error: true
+        run: python scripts/slack_review.py sync
+
+      - name: Render previews
+        run: python scripts/slack_review.py render
+
+      - name: Push previews
+        run: |
+          git config user.name "shitposts98-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A review queue
+          git diff --cached --quiet && exit 0
+          git commit -qm "review: previews"
+          git pull -q --rebase && git push -q
+
+      - name: Send to Slack
+        run: python scripts/slack_review.py send
+
+      - name: Save Slack message ids
+        # Even after a failed send, so memes already sent are never sent twice.
+        if: always()
+        run: |
+          git add -A review
+          git diff --cached --quiet && exit 0
+          git commit -qm "review: sent to Slack"
+          git pull -q --rebase && git push -q

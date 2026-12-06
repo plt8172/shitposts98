@@ -25,12 +25,24 @@ Semifeed와 같이 쓰는 **plutofeed** 앱(Unified login)에서 @shitposts98 �
 | `LLM_API_KEY` | OpenRouter API 키 | openrouter.ai/keys. 무료 모델만 쓰니 결제 등록 없이 돼요. 다른 OpenAI 호환 API로 바꾸려면 `config/bot.json`의 `llm_api_base`·`llm_model`만 고치면 돼요 |
 | `IG_ACCESS_TOKEN` | 2단계에서 받은 plutofeed 토큰 | plutofeed 앱 → API setup with Unified login → Generate token |
 | `SLACK_WEBHOOK_URL` | 밈 채널 전용 Incoming Webhook | Slack 앱 → Incoming Webhooks → 밈 채널 선택 |
+| `SLACK_BOT_TOKEN` | 승인용 Slack 봇 토큰 (xoxb-…) | 5단계 |
+| `SLACK_REVIEW_CHANNEL` | 승인 메시지를 올릴 채널 ID (C…) | 5단계 |
 
 토큰 만료를 never로 받았다면 갱신할 일이 없어요. 혹시 만료되거나 끊기면 게시 실패 알림이 Slack으로 오니까, 그때 토큰만 다시 받아서 이 secret을 바꾸면 돼요.
 
 Slack은 Semifeed와 같은 워크스페이스를 쓰되, 밈 채널 전용 웹훅을 따로 만들어요. 웹훅은 지정한 채널 하나에만 글을 쓸 수 있어서 Semifeed 채널과 섞이지 않아요.
 
-## 5. 첫 실행
+## 5. Slack 승인 (게시 전 검토)
+
+새 밈은 `review/`에 들어가고, Slack에 미리보기가 올라가요. 메시지에 ✅(또는 👍 ⭕)를 달면 승인돼서 게시 대기열(`queue/`)로 가고, ❌(또는 👎)를 달면 삭제돼요. 리액션은 다음 `post` 실행 때 반영되고 메시지도 "승인됨/반려됨"으로 바뀌어요. 끄려면 `config/bot.json`의 `"approval"`을 `false`로 바꿔요.
+
+- [ ] api.slack.com/apps → Create New App → From scratch (이름 예: shitposts98-bot, 밈 채널이 있는 워크스페이스)
+- [ ] OAuth & Permissions → Bot Token Scopes에 `chat:write`, `reactions:read` 추가 → Install to Workspace → **Bot User OAuth Token**(xoxb-…) 복사
+- [ ] 밈 검토 채널에서 `/invite @shitposts98-bot` 하고, 채널 이름 클릭 → 맨 아래 **채널 ID**(C…) 복사
+- [ ] GitHub Secrets에 `SLACK_BOT_TOKEN`(xoxb 토큰), `SLACK_REVIEW_CHANNEL`(채널 ID) 추가
+- [ ] Actions → `review` → Run workflow로 대기 중인 밈 미리보기를 보내요
+
+## 6. 첫 실행
 
 - [ ] Actions → `post` → Run workflow → **dry_run 체크한 채로** 실행해요. 실행 결과 페이지의 Artifacts에서 `dry-run-card`를 받아 봇이 쓴 드립과 카드를 확인해요. 몇 번 돌려서 톤을 보고, 마음에 안 들면 `config/style_examples.txt`를 고쳐요.
 - [ ] dry_run을 끄고 한 번 실행해서 실제 게시와 Slack 알림을 확인해요.

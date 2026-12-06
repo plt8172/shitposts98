@@ -22,6 +22,10 @@ def cards_dir(tmp_path, monkeypatch):
     monkeypatch.setenv("IG_ACCESS_TOKEN", "test-token")
     # Outside the cards dir, like in the repo, so queued .json memes are never read as cards.
     monkeypatch.setattr(common, "QUEUE_DIR", tmp_path.parent / f"{tmp_path.name}-queue")
+    monkeypatch.setattr(common, "REVIEW_DIR", tmp_path.parent / f"{tmp_path.name}-review")
+    real_cfg = common.load_config()
+    # Older tests queue straight to queue/; test_approval_flow turns approval on.
+    monkeypatch.setattr(common, "load_config", lambda: {**real_cfg, "approval": False})
     cfg = {**common.load_config(), "ig_user_id": "17841400000000000"}
     monkeypatch.setattr(publish, "load_config", lambda: cfg)
     # Most tests drive the LLM path with a stub; queue tests switch it back.
@@ -249,3 +253,49 @@ def test_meme_html_places_boxes():
             assert 0 <= x and 0 <= y and x + w <= 1.001 and y + h <= 1.001, key
     page = build_html(real["drake"], ["a & b", "c"], "shitposts98")
     assert "a &amp; b" in page and page.count('class="box label"') == 2
+
+
+@pytest.fixture
+def review_dirs(cards_dir, monkeypatch):
+    cfg = {**json.loads((common.CONFIG_DIR / "bot.json").read_text()), "approval": True}
+    monkeypatch.setattr(common, "load_config", lambda: cfg)
+    return common.REVIEW_DIR
+
+
+def test_approval_flow(review_dirs, monkeypatch):
+    import slack_review as review
+    assert queue_lines.add_meme("drake", ["sleeping", "reading about medieval spoons"],
+                                templates=TEMPLATES)[1] is None
+    assert queue_lines.add_meme("drake", ["showering", "arguing with a fake person"],
+                                templates=TEMPLATES)[1] is None
+    assert len(queue_lines.in_review()) == 2 and not queue_lines.pending()
+    # Still deduped against memes in review.
+    assert queue_lines.add_meme("drake", ["sleeping", "reading about medieval spoons"],
+                                templates=TEMPLATES)[1] is not None
+
+    assert review.render(render_meme=lambda t, texts, out, **kw: fake_render("", out)) == 2
+    monkeypatch.setenv("SLACK_REVIEW_CHANNEL", "C1")
+    calls = []
+    def api(method, params):
+        calls.append((method, params))
+        if method == "chat.postMessage":
+            return {"channel": "C1", "ts": f"1.{len(calls)}"}
+        if method == "reactions.get":
+            name = "white_check_mark" if params["timestamp"] == "1.1" else "x"
+            return {"message": {"reactions": [{"name": name, "count": 1}]}}
+        return {}
+    assert review.send(api=api, wait=lambda url: None) == 2
+    assert "/review/" in calls[0][1]["blocks"][1]["image_url"]
+    assert review.send(api=api, wait=lambda url: None) == 0  # never sent twice
+
+    assert review.sync(api=api) == {"approved": 1, "rejected": 1, "waiting": 0}
+    assert not queue_lines.in_review() and not list(review_dirs.glob("*.jpg"))
+    [approved] = queue_lines.pending()
+    assert queue_lines.read_item(approved)["texts"] == ["sleeping", "reading about medieval spoons"]
+
+
+def test_no_reaction_waits_and_reject_wins():
+    import slack_review as review
+    assert review.decide([]) is None
+    assert review.decide([{"name": "+1::skin-tone-2", "count": 1}]) == "approved"
+    assert review.decide([{"name": "white_check_mark", "count": 1}, {"name": "x", "count": 1}]) == "rejected"

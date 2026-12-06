@@ -1,9 +1,11 @@
 # Writing task (Claude Code scheduled task)
 
 A Claude Code scheduled task follows this file once a day. Its only job is to
-write good memes and queue them. It never renders or posts. GitHub Actions
-(`.github/workflows/post.yml`) takes the oldest queued meme on each scheduled
-run, renders it and publishes it.
+write good memes and queue them. It never renders or posts. New memes wait in
+`review/` until the owner approves them in Slack (`.github/workflows/review.yml`
+sends a preview; ✅ approves, ❌ rejects). Approved memes move to `queue/`, and
+GitHub Actions (`.github/workflows/post.yml`) takes the oldest one on each
+scheduled run, renders it and publishes it.
 
 Why the split: the joke is the only step that needs taste. Everything after it
 is deterministic and already works on Actions, which also holds the Instagram
@@ -22,8 +24,8 @@ and `queue_lines.py add` refuses text lines.
    ```
 2. If a `STOP` file exists at the repo root, stop here without writing.
 3. See what's left: `python scripts/queue_lines.py list`.
-   The target is **6 pending memes** (two days of posts at 3/day), so one
-   missed run doesn't leave the account empty. Write `6 - pending`. If 6 or
+   The target is **6 pending memes** (approved + in review, the last number
+   it prints), so one missed run doesn't leave the account empty. Write `6 - pending`. If 6 or
    more are already pending, stop here.
 4. Read before writing:
    - `config/templates.json`: the templates you can use. Each one's `use` says
@@ -45,7 +47,7 @@ and `queue_lines.py add` refuses text lines.
    Write a replacement and add it.
 7. Commit and push to main:
    ```bash
-   git add queue && git commit -m "queue: <n> memes" && git pull --rebase origin main && git push origin main
+   git add queue review && git commit -m "queue: <n> memes" && git pull --rebase origin main && git push origin main
    ```
 
 ## The bar
