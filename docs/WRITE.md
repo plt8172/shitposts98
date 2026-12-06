@@ -33,6 +33,7 @@ and `queue_lines.py add` refuses text lines.
    - `sources/imgflip.json`: this week's popularity rank. Prefer high-ranked templates.
    - The last 20 posts: `cat cards/*/*.json | grep -E '"(text|template)"' | tail -40`.
      Don't repeat a premise, and don't reuse a template used in the last 5 posts.
+   - `config/brainrot.md`: the voice the owner wants.
    - `config/style_examples.txt`: the owner's picks. They set the tone. Never reuse or paraphrase them.
    - `sources/trends.json`: this week's top meme titles from Lemmy. Use it
      only to sense what topics are funny right now; never copy a title.
@@ -79,7 +80,7 @@ take that only makes sense on that picture.** Not "relatable", not cozy.
 - **Short.** Most boxes fit 2–8 words. Cut every word the joke survives without.
 - **Specific beats generic.** "a 2am Wikipedia article about medieval spoons" beats "doing random stuff late at night".
 - **Mix templates** across a batch. No template twice in one batch, and mix the moves above.
-- **Voice:** first person, deadpan, mostly lowercase. Slang (ts, js, cuh, bro, mfs, nd, 🥀 😭 💔) on purpose, sparingly. Typos that aren't on purpose are not okay.
+- **Voice: brainrot.** The owner wants comment-section brainrot energy: overwrought sincerity about tiny things, "brother 😭🙏", aura points, "generational 🍷🔥", "Capiche boy?". Read `config/brainrot.md` every run for the voice and current terms. Typos that aren't on purpose are not okay.
 - **Safe to post unattended:** no real named people, politics, tragedy, sexual content or slurs. Everyday brands are fine.
 - At most three emoji, and only when they add something.
 - **Self-check before queueing:** would this get a "💀" in a group chat, or a polite "lol"? Only queue the 💀 ones.
