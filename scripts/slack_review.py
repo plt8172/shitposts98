@@ -1,41 +1,39 @@
-"""Slack approval before a meme can be posted.
+"""Slack approval (승인/반려 buttons) before a meme can be posted.
 
 Flow (config/bot.json → "approval": true):
 1. The writing task queues memes into queue/review/ (not queue/ itself) with
-   `queue_lines.py meme ...`.
-2. `slack_review.py render` renders a preview JPEG next to each new item, and
-   the workflow pushes it so Slack can load it from raw.githubusercontent.com.
-3. `slack_review.py send` posts each preview to the Slack channel and records
-   the message (channel, ts) in the item.
-4. The owner reacts on the message: ✅ (or 👍 ⭕) approves, ❌ (or 👎) rejects.
-5. `slack_review.py sync` reads the reactions. Approved items move to queue/,
-   where post.yml posts them in order (3/day); rejected items are deleted. The
-   Slack message is edited to show the decision.
+   `queue_lines.py meme ...`. They live under queue/ only because the writing
+   task commits queue/.
+2. review.yml (on that push) runs `render` to make a preview JPEG, pushes it so
+   Slack can load it from raw.githubusercontent.com, then `send` posts it with
+   [승인] [반려] buttons.
+3. The buttons go to the jdnote5-bot Slack app's Worker (jdnote5 repo,
+   worker/src/shitposts98.ts). It removes the buttons at once, ignores a second
+   click, and starts review.yml with inputs item + decision.
+4. review.yml runs `decide`: approve moves the meme to queue/ and starts
+   post.yml, which posts it now unless the daily cap is reached (then the next
+   scheduled run does); reject deletes it. publish.py edits the Slack message
+   to the final state (posted link, or failure). Buttons never come back.
 
-Approval only decides what enters the queue. Publishing is unchanged, so a
-Slack click can never publish twice (lesson from the Semifeed/jdnote5
-duplicate posts). Reactions instead of buttons: buttons need a public endpoint
-(a Worker); reactions only need a bot token that GitHub Actions reads.
+Env: SLACK_BOT_TOKEN (jdnote5-bot, chat:write), SLACK_REVIEW_CHANNEL (channel
+id, e.g. C0123...). The bot must be invited to that channel.
 
-Env: SLACK_BOT_TOKEN (scopes chat:write, reactions:read), SLACK_REVIEW_CHANNEL
-(channel id, e.g. C0123...). The bot must be invited to that channel.
-
-Usage: python scripts/slack_review.py render|send|sync|list
+Usage: python scripts/slack_review.py render|send|list
+       python scripts/slack_review.py decide <item> approve|reject [<slack user id>]
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import sys
-import urllib.parse
 import urllib.request
 from pathlib import Path
 
 import common
 
-APPROVE = {"white_check_mark", "heavy_check_mark", "ballot_box_with_check", "+1", "o", "ok"}
-REJECT = {"x", "-1", "negative_squared_cross_mark", "no_entry_sign", "no_entry"}
+ITEM_RE = re.compile(r"^\d{20}-\d{2}-[0-9a-f]{6}$")  # same pattern as the Worker
 
 
 def items() -> list[Path]:
@@ -54,14 +52,9 @@ def slack_api(method: str, params: dict) -> dict:
     token = os.environ.get("SLACK_BOT_TOKEN")
     if not token:
         raise RuntimeError("SLACK_BOT_TOKEN is not set.")
-    auth = {"Authorization": f"Bearer {token}"}
-    if method == "reactions.get":
-        req = urllib.request.Request(
-            f"https://slack.com/api/{method}?" + urllib.parse.urlencode(params), headers=auth)
-    else:
-        req = urllib.request.Request(
-            f"https://slack.com/api/{method}", data=json.dumps(params).encode(),
-            headers={**auth, "Content-Type": "application/json; charset=utf-8"})
+    req = urllib.request.Request(
+        f"https://slack.com/api/{method}", data=json.dumps(params).encode(),
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=utf-8"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         data = json.loads(resp.read())
     if not data.get("ok"):
@@ -69,13 +62,45 @@ def slack_api(method: str, params: dict) -> dict:
     return data
 
 
-def preview_url(path: Path) -> str:
-    base = common.load_config()["cards_raw_base"].rstrip("/").rsplit("/", 1)[0]
-    return f"{base}/queue/review/{path.with_suffix('.jpg').name}"
+def raw_base() -> str:
+    return common.load_config()["cards_raw_base"].rstrip("/").rsplit("/", 1)[0]
+
+
+def preview_url(stem: str) -> str:
+    return f"{raw_base()}/queue/review/{stem}.jpg"
 
 
 def caption_lines(item: dict) -> str:
     return "\n".join(f"> {t}" for t in item["texts"])
+
+
+def message_blocks(item: dict, image_url: str | None, status: str | None = None,
+                   buttons_for: str | None = None) -> list[dict]:
+    blocks = [{"type": "section", "text": {"type": "mrkdwn", "text":
+               f"*shitposts98 밈* `{item['template']}`\n{caption_lines(item)}"}}]
+    if image_url:
+        blocks.append({"type": "image", "image_url": image_url,
+                       "alt_text": " / ".join(item["texts"])[:1900]})
+    if buttons_for:
+        blocks.append({"type": "actions", "block_id": "sp98_review", "elements": [
+            {"type": "button", "action_id": "sp98_approve", "style": "primary", "value": buttons_for,
+             "text": {"type": "plain_text", "text": "승인"}},
+            {"type": "button", "action_id": "sp98_reject", "style": "danger", "value": buttons_for,
+             "text": {"type": "plain_text", "text": "반려"}}]})
+    if status:
+        blocks.append({"type": "context", "block_id": "sp98_status",
+                       "elements": [{"type": "mrkdwn", "text": status}]})
+    return blocks
+
+
+def update_message(slack: dict, item: dict, status: str, image_url: str | None, api=slack_api) -> None:
+    """Edit the review message to its new state. Cosmetic: never fails the run."""
+    try:
+        api("chat.update", {"channel": slack["channel"], "ts": slack["ts"],
+                            "text": f"{status}\n{caption_lines(item)}",
+                            "blocks": message_blocks(item, image_url, status)})
+    except Exception as exc:
+        print(f"[review] could not edit Slack message: {exc}")
 
 
 def render(render_meme=None) -> int:
@@ -95,7 +120,7 @@ def render(render_meme=None) -> int:
 
 
 def send(api=slack_api, wait=None) -> int:
-    """Post every rendered, not-yet-sent item to Slack. Returns how many."""
+    """Post every rendered, not-yet-sent item to Slack with buttons. Returns how many."""
     channel = os.environ.get("SLACK_REVIEW_CHANNEL")
     if not channel:
         raise RuntimeError("SLACK_REVIEW_CHANNEL is not set.")
@@ -106,80 +131,74 @@ def send(api=slack_api, wait=None) -> int:
         item = read(path)
         if item.get("slack") or not path.with_suffix(".jpg").exists():
             continue
-        url = preview_url(path)
+        url = preview_url(path.stem)
         wait(url)
         res = api("chat.postMessage", {
             "channel": channel, "unfurl_links": False,
-            "text": f"[{item['template']}] 게시할까요? ✅ 승인 / ❌ 반려\n{caption_lines(item)}",
-            "blocks": [
-                {"type": "section", "text": {"type": "mrkdwn", "text":
-                    f"*shitposts98 밈 검토* `{item['template']}`\n{caption_lines(item)}"}},
-                {"type": "image", "image_url": url, "alt_text": " / ".join(item["texts"])[:1900]},
-                {"type": "context", "elements": [{"type": "mrkdwn", "text":
-                    "✅ 리액션 = 승인 (게시 대기열로)  ·  ❌ 리액션 = 반려 (삭제)"}]},
-            ]})
+            "text": f"shitposts98 밈 검토 [{item['template']}]\n{caption_lines(item)}",
+            "blocks": message_blocks(item, url, buttons_for=path.stem)})
         item["slack"] = {"channel": res["channel"], "ts": res["ts"]}
         write(path, item)  # saved one by one, so a later failure never re-sends this one
         n += 1
     return n
 
 
-def decide(reactions: list[dict]) -> str | None:
-    names = {r["name"].split("::")[0] for r in reactions if r.get("count")}
-    if names & REJECT:
-        return "rejected"
-    if names & APPROVE:
+def decide(stem: str, decision: str, user: str = "", api=slack_api) -> str:
+    """Apply a button click. Idempotent: an item already handled is left alone.
+    Returns "approved", "rejected" or "missing"."""
+    if not ITEM_RE.match(stem) or decision not in ("approve", "reject"):
+        raise ValueError(f"bad item/decision: {stem!r} {decision!r}")
+    path = common.REVIEW_DIR / f"{stem}.json"
+    if not path.exists():
+        print(f"[review] {stem} is not awaiting review (already handled?)")
+        return "missing"
+    item = read(path)
+    who = f" · <@{user}>" if user else ""
+    if decision == "approve":
+        common.QUEUE_DIR.mkdir(parents=True, exist_ok=True)
+        write(common.QUEUE_DIR / path.name, {"template": item["template"], "texts": item["texts"],
+                                            "slack": item.get("slack"), "review_id": stem})
+        path.unlink()  # preview JPEG stays until the meme is posted (the message still shows it)
+        if item.get("slack"):
+            update_message(item["slack"], item, f"✅ 승인됨{who} · 곧 게시돼요 (하루 3개를 넘으면 다음 예약 시간에)",
+                           preview_url(stem), api)
         return "approved"
-    return None
+    path.unlink()
+    path.with_suffix(".jpg").unlink(missing_ok=True)
+    if item.get("slack"):
+        update_message(item["slack"], item, f"❌ 반려됨{who}", None, api)
+    return "rejected"
 
 
-def sync(api=slack_api) -> dict:
-    """Apply the owner's reactions. Returns {"approved": n, "rejected": n, "waiting": n}."""
-    counts = {"approved": 0, "rejected": 0, "waiting": 0}
-    for path in items():
-        item = read(path)
-        msg = item.get("slack")
-        if not msg:
-            counts["waiting"] += 1
-            continue
-        res = api("reactions.get", {"channel": msg["channel"], "timestamp": msg["ts"], "full": "true"})
-        verdict = decide(res.get("message", {}).get("reactions", []))
-        if verdict is None:
-            counts["waiting"] += 1
-            continue
-        if verdict == "approved":
-            common.QUEUE_DIR.mkdir(parents=True, exist_ok=True)
-            write(common.QUEUE_DIR / path.name,
-                  {"template": item["template"], "texts": item["texts"], "slack": msg})
-            label = "✅ 승인됨: 게시 대기열에 넣었어요"
-        else:
-            label = "❌ 반려됨: 삭제했어요"
-        path.unlink()
-        path.with_suffix(".jpg").unlink(missing_ok=True)
-        counts[verdict] += 1
-        try:  # Cosmetic only; the decision is already applied.
-            api("chat.update", {"channel": msg["channel"], "ts": msg["ts"],
-                                "text": f"{label}\n{caption_lines(item)}",
-                                "blocks": [{"type": "section", "text": {"type": "mrkdwn", "text":
-                                    f"{label} `{item['template']}`\n{caption_lines(item)}"}}]})
-        except Exception as exc:
-            print(f"[review] could not edit Slack message: {exc}")
-    return counts
+def after_publish(card: dict, ok: bool, detail: str, api=slack_api) -> None:
+    """Called by publish.py: show the final state on the review message."""
+    slack = card.get("slack")
+    if not slack or not os.environ.get("SLACK_BOT_TOKEN") and api is slack_api:
+        return
+    item = {"template": card.get("template", ""), "texts": card.get("texts", [card.get("text", "")])}
+    if ok:
+        image = f"{common.load_config()['cards_raw_base'].rstrip('/')}/{card['date']}/{card['id']}.jpg"
+        update_message(slack, item, f"✅ 게시 완료 · {detail}", image, api)
+        if card.get("review_id"):
+            (common.REVIEW_DIR / f"{card['review_id']}.jpg").unlink(missing_ok=True)
+    else:
+        update_message(slack, item, f"⚠️ 게시 실패: {detail[:300]}",
+                       preview_url(card["review_id"]) if card.get("review_id") else None, api)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("cmd", choices=["render", "send", "sync", "list"])
-    cmd = ap.parse_args().cmd
-    if cmd == "render":
+    ap.add_argument("cmd", choices=["render", "send", "decide", "list"])
+    ap.add_argument("args", nargs="*")
+    a = ap.parse_args()
+    if a.cmd == "render":
         print(f"[review] rendered {render()} preview(s)")
-    elif cmd == "send":
+    elif a.cmd == "send":
         print(f"[review] sent {send()} preview(s) to Slack")
-    elif cmd == "sync":
-        if not os.environ.get("SLACK_BOT_TOKEN"):
-            print("[review] SLACK_BOT_TOKEN not set; skipping sync.")
-        else:
-            print(f"[review] {sync()}")
+    elif a.cmd == "decide":
+        result = decide(a.args[0], a.args[1], a.args[2] if len(a.args) > 2 else "")
+        print(f"[review] {a.args[0]}: {result}")
+        common.set_output("result", result)
     else:
         for path in items():
             item = read(path)

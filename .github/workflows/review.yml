@@ -1,8 +1,13 @@
-# Sends newly written memes to Slack for approval (scripts/slack_review.py).
-# The writing task pushes memes into queue/review/; this renders a preview, pushes it
-# (Slack loads the image from raw.githubusercontent.com) and posts it to the
-# review channel. React ✅ to approve or ❌ to reject; post.yml applies the
-# reactions before each post, and so does every run of this workflow.
+# Slack approval for new memes (scripts/slack_review.py).
+#
+# On a push to queue/review/ (the writing task): render previews, push them
+# (Slack loads the image from raw.githubusercontent.com) and post each one to
+# the review channel with [승인] [반려] buttons.
+#
+# On a button click: the jdnote5-bot Worker starts this workflow with
+# item + decision. Approve moves the meme to queue/ and starts post.yml, which
+# posts it now (or at the next scheduled run once the daily cap is reached).
+# Reject deletes it.
 name: review
 
 on:
@@ -10,17 +15,70 @@ on:
     branches: [main]
     paths: ["queue/review/*.json"]
   workflow_dispatch:
+    inputs:
+      item:
+        description: "Meme to decide (file name in queue/review/ without .json). Empty = send new previews."
+        required: false
+        default: ""
+      decision:
+        description: "approve or reject"
+        type: choice
+        options: [approve, reject]
+        default: approve
+      user:
+        description: "Slack user id who clicked (set by the Worker)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
-
-concurrency:
-  group: post   # same group as post.yml: never edit queue/ (incl. queue/review/) at the same time
-  cancel-in-progress: false
+  actions: write   # to start post.yml after an approval
 
 jobs:
-  review:
+  decide:
+    # No concurrency group: a pending run in a group is replaced by the next one,
+    # which would drop a click. Each run touches only its own files, so the
+    # rebase before push never conflicts.
+    if: github.event_name == 'workflow_dispatch' && inputs.item != ''
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Apply decision
+        id: decide
+        env:
+          ITEM: ${{ inputs.item }}
+          DECISION: ${{ inputs.decision }}
+          SLACK_USER: ${{ inputs.user }}
+        run: python scripts/slack_review.py decide "$ITEM" "$DECISION" "$SLACK_USER"
+      - name: Commit
+        run: |
+          git config user.name "shitposts98-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A queue
+          git diff --cached --quiet && exit 0
+          git commit -qm "review: ${{ steps.decide.outputs.result }} ${{ inputs.item }}"
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 3)); done
+          test -z "$(git log --oneline origin/main..HEAD)"   # fail if never pushed
+      - name: Post now
+        if: steps.decide.outputs.result == 'approved'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run post.yml --ref main -f dry_run=false
+
+  send:
+    if: github.event_name == 'push' || inputs.item == ''
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: review-send   # a replaced pending run is fine: send handles every unsent meme
+      cancel-in-progress: false
     timeout-minutes: 15
     env:
       SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
@@ -41,10 +99,6 @@ jobs:
           pip install -q -r requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Apply earlier approvals
-        continue-on-error: true
-        run: python scripts/slack_review.py sync
-
       - name: Render previews
         run: python scripts/slack_review.py render
 
@@ -55,7 +109,8 @@ jobs:
           git add -A queue
           git diff --cached --quiet && exit 0
           git commit -qm "review: previews"
-          git pull -q --rebase && git push -q
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 3)); done
+          test -z "$(git log --oneline origin/main..HEAD)"   # fail if never pushed
 
       - name: Send to Slack
         run: python scripts/slack_review.py send
@@ -67,4 +122,5 @@ jobs:
           git add -A queue
           git diff --cached --quiet && exit 0
           git commit -qm "review: sent to Slack"
-          git pull -q --rebase && git push -q
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 3)); done
+          test -z "$(git log --oneline origin/main..HEAD)"   # fail if never pushed

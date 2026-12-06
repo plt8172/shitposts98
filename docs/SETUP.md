@@ -25,7 +25,7 @@ Semifeed와 같이 쓰는 **plutofeed** 앱(Unified login)에서 @shitposts98 �
 | `LLM_API_KEY` | OpenRouter API 키 | openrouter.ai/keys. 무료 모델만 쓰니 결제 등록 없이 돼요. 다른 OpenAI 호환 API로 바꾸려면 `config/bot.json`의 `llm_api_base`·`llm_model`만 고치면 돼요 |
 | `IG_ACCESS_TOKEN` | 2단계에서 받은 plutofeed 토큰 | plutofeed 앱 → API setup with Unified login → Generate token |
 | `SLACK_WEBHOOK_URL` | 밈 채널 전용 Incoming Webhook | Slack 앱 → Incoming Webhooks → 밈 채널 선택 |
-| `SLACK_BOT_TOKEN` | 승인용 Slack 봇 토큰 (xoxb-…) | 5단계 |
+| `SLACK_BOT_TOKEN` | jdnote5-bot 봇 토큰 (xoxb-…) | 5단계 |
 | `SLACK_REVIEW_CHANNEL` | 승인 메시지를 올릴 채널 ID (C…) | 5단계 |
 
 토큰 만료를 never로 받았다면 갱신할 일이 없어요. 혹시 만료되거나 끊기면 게시 실패 알림이 Slack으로 오니까, 그때 토큰만 다시 받아서 이 secret을 바꾸면 돼요.
@@ -34,13 +34,16 @@ Slack은 Semifeed와 같은 워크스페이스를 쓰되, 밈 채널 전용 웹�
 
 ## 5. Slack 승인 (게시 전 검토)
 
-새 밈은 `queue/review/`에 들어가고, Slack에 미리보기가 올라가요. 메시지에 ✅(또는 👍 ⭕)를 달면 승인돼서 게시 대기열(`queue/`)로 가고, ❌(또는 👎)를 달면 삭제돼요. 리액션은 다음 `post` 실행 때 반영되고 메시지도 "승인됨/반려됨"으로 바뀌어요. 끄려면 `config/bot.json`의 `"approval"`을 `false`로 바꿔요.
+새 밈은 `queue/review/`에 들어가고, Slack에 미리보기와 **[승인] [반려]** 버튼이 올라가요. 승인하면 바로 게시되고(하루 3개를 넘으면 다음 예약 시간에), 반려하면 삭제돼요. 누르는 즉시 버튼이 사라지고, 게시가 끝나면 메시지가 "게시 완료 + 링크"로 바뀌어요. 끄려면 `config/bot.json`의 `"approval"`을 `false`로 바꿔요.
 
-- [ ] api.slack.com/apps → Create New App → From scratch (이름 예: shitposts98-bot, 밈 채널이 있는 워크스페이스)
-- [ ] OAuth & Permissions → Bot Token Scopes에 `chat:write`, `reactions:read` 추가 → Install to Workspace → **Bot User OAuth Token**(xoxb-…) 복사
-- [ ] 밈 검토 채널에서 `/invite @shitposts98-bot` 하고, 채널 이름 클릭 → 맨 아래 **채널 ID**(C…) 복사
-- [ ] GitHub Secrets에 `SLACK_BOT_TOKEN`(xoxb 토큰), `SLACK_REVIEW_CHANNEL`(채널 ID) 추가
-- [ ] Actions → `review` → Run workflow로 대기 중인 밈 미리보기를 보내요
+버튼은 Slack 앱마다 콜백 주소가 하나라서, 새 앱을 만들지 않고 **jdnote5-bot** 앱과 jdnote Worker를 같이 써요. Worker는 `sp98_` 버튼만 골라 이 레포의 `review` workflow를 실행해요(jdnote5 레포 `worker/src/shitposts98.ts`).
+
+- [ ] 밈 검토 채널에서 `/invite @jdnote5-bot` 하고, 채널 이름 클릭 → 맨 아래 **채널 ID**(C…) 복사
+- [ ] api.slack.com/apps → jdnote5-bot → OAuth & Permissions의 **Bot User OAuth Token**(xoxb-…) 복사
+- [ ] 이 레포 Secrets에 `SLACK_BOT_TOKEN`(그 토큰), `SLACK_REVIEW_CHANNEL`(채널 ID) 추가
+- [ ] GitHub → Settings → Developer settings → Fine-grained tokens → 새 토큰: Repository access는 `plt8172/shitposts98`만, Permissions → **Actions: Read and write**. 만료일은 길게(최대 1년) 잡고 기억해 두세요.
+- [ ] Cloudflare → Workers → `jdnote` → Settings → Variables and secrets에 Secret `SP98_GITHUB_TOKEN`으로 그 토큰 추가
+- [ ] Actions → `review` → Run workflow(item 비워 두기)로 대기 중인 밈 미리보기를 보내요
 
 ## 6. 첫 실행
 

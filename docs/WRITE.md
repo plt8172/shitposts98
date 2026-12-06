@@ -3,7 +3,7 @@
 A Claude Code scheduled task follows this file once a day. Its only job is to
 write good memes and queue them. It never renders or posts. New memes wait in
 `queue/review/` until the owner approves them in Slack (`.github/workflows/review.yml`
-sends a preview; ✅ approves, ❌ rejects). Approved memes move to `queue/`, and
+sends a preview with 승인/반려 buttons). Approved memes move to `queue/`, and
 GitHub Actions (`.github/workflows/post.yml`) takes the oldest one on each
 scheduled run, renders it and publishes it.
 
