@@ -4,7 +4,7 @@
 # (Slack loads the image from raw.githubusercontent.com) and post each one to
 # the review channel with [승인] [반려] buttons.
 #
-# On a button click: the jdnote5-bot Worker starts this workflow with
+# On a button click: the Worker (worker/) starts this workflow with
 # item + decision. Approve moves the meme to queue/ and starts post.yml, which
 # posts it now (or at the next scheduled run once the daily cap is reached).
 # Reject deletes it.

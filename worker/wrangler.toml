@@ -1,0 +1,15 @@
+# shitposts98 승인 버튼 Worker. 배포·설정은 worker/README.md 참고.
+# 시크릿(SLACK_SIGNING_SECRET, SLACK_BOT_TOKEN, GITHUB_TOKEN)은 이 파일이 아니라 대시보드에서 넣는다.
+name = "shitposts98"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# 버튼을 누르면 이 레포의 review.yml을 실행한다.
+GITHUB_REPO = "plt8172/shitposts98"
+
+[observability]
+enabled = true
+head_sampling_rate = 1

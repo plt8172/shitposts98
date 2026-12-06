@@ -7,15 +7,15 @@ Flow (config/bot.json → "approval": true):
 2. review.yml (on that push) runs `render` to make a preview JPEG, pushes it so
    Slack can load it from raw.githubusercontent.com, then `send` posts it with
    [승인] [반려] buttons.
-3. The buttons go to the jdnote5-bot Slack app's Worker (jdnote5 repo,
-   worker/src/shitposts98.ts). It removes the buttons at once, ignores a second
-   click, and starts review.yml with inputs item + decision.
+3. The buttons go to this repo's own Worker (worker/, the shitposts98 Slack
+   app's Interactivity URL). It removes the buttons at once and starts
+   review.yml with inputs item + decision.
 4. review.yml runs `decide`: approve moves the meme to queue/ and starts
    post.yml, which posts it now unless the daily cap is reached (then the next
    scheduled run does); reject deletes it. publish.py edits the Slack message
    to the final state (posted link, or failure). Buttons never come back.
 
-Env: SLACK_BOT_TOKEN (jdnote5-bot, chat:write), SLACK_REVIEW_CHANNEL (channel
+Env: SLACK_BOT_TOKEN (shitposts98 Slack app, chat:write), SLACK_REVIEW_CHANNEL (channel
 id, e.g. C0123...). The bot must be invited to that channel.
 
 Usage: python scripts/slack_review.py render|send|list
