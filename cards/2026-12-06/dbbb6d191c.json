@@ -3,12 +3,15 @@
   "date": "2026-12-06",
   "text": "reply to the text from 3 weeks ago\nmove to a new city and start over\nme",
   "created_at": 1796558782.5550387,
-  "status": "made",
+  "status": "published",
   "llm_model": "claude (queue)",
   "template": "two-buttons",
   "texts": [
     "reply to the text from 3 weeks ago",
     "move to a new city and start over",
     "me"
-  ]
+  ],
+  "published_at": 1796558800.1353288,
+  "media_id": "18033453419925807",
+  "permalink": "https://www.instagram.com/p/Dgm0MOBGqWQ/"
 }
