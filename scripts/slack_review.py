@@ -143,6 +143,18 @@ def send(api=slack_api, wait=None) -> int:
     return n
 
 
+FEEDBACK_DIR = common.ROOT / "config" / "feedback"
+
+
+def log_feedback(item: dict, verdict: str) -> None:
+    """Keep the owner's verdicts so the writing task can learn their taste
+    (docs/WRITE.md reads the newest lines of approved.txt / rejected.txt)."""
+    FEEDBACK_DIR.mkdir(parents=True, exist_ok=True)
+    line = f"[{item['template']}] " + " | ".join(t.replace("\n", " ") for t in item["texts"])
+    with open(FEEDBACK_DIR / f"{verdict}.txt", "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
 def decide(stem: str, decision: str, user: str = "", api=slack_api) -> str:
     """Apply a button click. Idempotent: an item already handled is left alone.
     Returns "approved", "rejected" or "missing"."""
@@ -158,11 +170,13 @@ def decide(stem: str, decision: str, user: str = "", api=slack_api) -> str:
         common.QUEUE_DIR.mkdir(parents=True, exist_ok=True)
         write(common.QUEUE_DIR / path.name, {"template": item["template"], "texts": item["texts"],
                                             "slack": item.get("slack"), "review_id": stem})
+        log_feedback(item, "approved")
         path.unlink()  # preview JPEG stays until the meme is posted (the message still shows it)
         if item.get("slack"):
             update_message(item["slack"], item, f"✅ 승인됨{who} · 곧 게시돼요 (하루 3개를 넘으면 다음 예약 시간에)",
                            preview_url(stem), api)
         return "approved"
+    log_feedback(item, "rejected")
     path.unlink()
     path.with_suffix(".jpg").unlink(missing_ok=True)
     if item.get("slack"):

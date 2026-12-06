@@ -33,6 +33,8 @@ and `queue_lines.py add` refuses text lines.
    - `sources/imgflip.json`: this week's popularity rank. Prefer high-ranked templates.
    - The last 20 posts: `cat cards/*/*.json | grep -E '"(text|template)"' | tail -40`.
      Don't repeat a premise, and don't reuse a template used in the last 5 posts.
+   - **The owner's verdicts, most important input:** `tail -40 config/feedback/approved.txt config/feedback/rejected.txt`.
+     Approved = write more like these. Rejected = the owner found these unfunny; don't write in that register again.
    - `config/brainrot.md`: the voice the owner wants.
    - `config/style_examples.txt`: the owner's picks. They set the tone. Never reuse or paraphrase them.
    - `sources/trends.json`: this week's top meme titles from Lemmy. Use it

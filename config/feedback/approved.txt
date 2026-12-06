@@ -1,0 +1,3 @@
+# Memes the owner approved in Slack (appended by scripts/slack_review.py). Newest last.
+# Seeded 2026-12-06 from chat feedback: the only sample the owner called "그나마 나아".
+[roll-safe] can't be late to work if you get fired first

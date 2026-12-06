@@ -62,7 +62,7 @@ jobs:
         run: |
           git config user.name "shitposts98-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A queue
+          git add -A queue config/feedback
           git diff --cached --quiet && exit 0
           git commit -qm "review: ${{ steps.decide.outputs.result }} ${{ inputs.item }}"
           for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 3)); done

@@ -289,6 +289,7 @@ def test_approval_flow(review_dirs, monkeypatch):
     assert review.send(api=api, wait=lambda url: None) == 0  # never sent twice
 
     calls.clear()
+    monkeypatch.setattr(review, "FEEDBACK_DIR", review_dirs.parent / "feedback")
     assert review.decide(first, "approve", "U1", api=api) == "approved"
     assert review.decide(first, "approve", "U1", api=api) == "missing"  # double click is a no-op
     assert review.decide(second, "reject", api=api) == "rejected"
@@ -296,6 +297,9 @@ def test_approval_flow(review_dirs, monkeypatch):
     assert len(updates) == 2 and all(b["type"] != "actions" for u in updates for b in u["blocks"])
     assert "승인됨" in updates[0]["text"] and "반려됨" in updates[1]["text"]
     assert not queue_lines.in_review()
+    fb = review_dirs.parent / "feedback"
+    assert (fb / "approved.txt").read_text() == "[drake] sleeping | reading about medieval spoons\n"
+    assert (fb / "rejected.txt").read_text() == "[drake] showering | arguing with a fake person\n"
     assert [p.name for p in review_dirs.glob("*.jpg")] == [f"{first}.jpg"]  # kept until posted
     [approved] = queue_lines.pending()
     item = queue_lines.read_item(approved)
