@@ -54,9 +54,9 @@ jobs:
           import sys; sys.path.insert(0, "scripts")
           from pathlib import Path
           from render_meme import load_templates, render
-          for k, t in load_templates().items():
-              texts = [b.get("hint", "") for b in t.get("boxes", [])] or ["when the caption is long enough to wrap onto a second line"]
-              render(k, texts, Path("_preview/samples") / f"{k}.jpg")
+          import json
+          for i, (k, texts) in enumerate(json.load(open("_preview/jokes.json"))):
+              render(k, texts, Path("_preview/samples") / f"{i}-{k}.jpg")
           PY
       - name: Commit
         run: |
