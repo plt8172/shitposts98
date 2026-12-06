@@ -50,7 +50,7 @@ def in_review() -> list[Path]:
 
 
 def _target_dir() -> Path:
-    """New memes wait in review/ for Slack approval when bot.json "approval" is on."""
+    """New memes wait in queue/review/ for Slack approval when bot.json "approval" is on."""
     return common.REVIEW_DIR if common.load_config().get("approval") else common.QUEUE_DIR
 
 

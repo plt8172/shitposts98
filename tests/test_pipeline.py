@@ -285,7 +285,7 @@ def test_approval_flow(review_dirs, monkeypatch):
             return {"message": {"reactions": [{"name": name, "count": 1}]}}
         return {}
     assert review.send(api=api, wait=lambda url: None) == 2
-    assert "/review/" in calls[0][1]["blocks"][1]["image_url"]
+    assert "/queue/review/" in calls[0][1]["blocks"][1]["image_url"]
     assert review.send(api=api, wait=lambda url: None) == 0  # never sent twice
 
     assert review.sync(api=api) == {"approved": 1, "rejected": 1, "waiting": 0}

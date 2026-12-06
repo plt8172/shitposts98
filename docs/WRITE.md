@@ -2,7 +2,7 @@
 
 A Claude Code scheduled task follows this file once a day. Its only job is to
 write good memes and queue them. It never renders or posts. New memes wait in
-`review/` until the owner approves them in Slack (`.github/workflows/review.yml`
+`queue/review/` until the owner approves them in Slack (`.github/workflows/review.yml`
 sends a preview; ✅ approves, ❌ rejects). Approved memes move to `queue/`, and
 GitHub Actions (`.github/workflows/post.yml`) takes the oldest one on each
 scheduled run, renders it and publishes it.
@@ -47,7 +47,7 @@ and `queue_lines.py add` refuses text lines.
    Write a replacement and add it.
 7. Commit and push to main:
    ```bash
-   git add queue review && git commit -m "queue: <n> memes" && git pull --rebase origin main && git push origin main
+   git add queue && git commit -m "queue: <n> memes" && git pull --rebase origin main && git push origin main
    ```
 
 ## The bar

@@ -1,5 +1,5 @@
 # Sends newly written memes to Slack for approval (scripts/slack_review.py).
-# The writing task pushes memes into review/; this renders a preview, pushes it
+# The writing task pushes memes into queue/review/; this renders a preview, pushes it
 # (Slack loads the image from raw.githubusercontent.com) and posts it to the
 # review channel. React ✅ to approve or ❌ to reject; post.yml applies the
 # reactions before each post, and so does every run of this workflow.
@@ -8,14 +8,14 @@ name: review
 on:
   push:
     branches: [main]
-    paths: ["review/*.json"]
+    paths: ["queue/review/*.json"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: post   # same group as post.yml: never edit review/ and queue/ at the same time
+  group: post   # same group as post.yml: never edit queue/ (incl. queue/review/) at the same time
   cancel-in-progress: false
 
 jobs:
@@ -52,7 +52,7 @@ jobs:
         run: |
           git config user.name "shitposts98-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A review queue
+          git add -A queue
           git diff --cached --quiet && exit 0
           git commit -qm "review: previews"
           git pull -q --rebase && git push -q
@@ -64,7 +64,7 @@ jobs:
         # Even after a failed send, so memes already sent are never sent twice.
         if: always()
         run: |
-          git add -A review
+          git add -A queue
           git diff --cached --quiet && exit 0
           git commit -qm "review: sent to Slack"
           git pull -q --rebase && git push -q

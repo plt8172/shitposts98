@@ -34,7 +34,7 @@ Slack은 Semifeed와 같은 워크스페이스를 쓰되, 밈 채널 전용 웹�
 
 ## 5. Slack 승인 (게시 전 검토)
 
-새 밈은 `review/`에 들어가고, Slack에 미리보기가 올라가요. 메시지에 ✅(또는 👍 ⭕)를 달면 승인돼서 게시 대기열(`queue/`)로 가고, ❌(또는 👎)를 달면 삭제돼요. 리액션은 다음 `post` 실행 때 반영되고 메시지도 "승인됨/반려됨"으로 바뀌어요. 끄려면 `config/bot.json`의 `"approval"`을 `false`로 바꿔요.
+새 밈은 `queue/review/`에 들어가고, Slack에 미리보기가 올라가요. 메시지에 ✅(또는 👍 ⭕)를 달면 승인돼서 게시 대기열(`queue/`)로 가고, ❌(또는 👎)를 달면 삭제돼요. 리액션은 다음 `post` 실행 때 반영되고 메시지도 "승인됨/반려됨"으로 바뀌어요. 끄려면 `config/bot.json`의 `"approval"`을 `false`로 바꿔요.
 
 - [ ] api.slack.com/apps → Create New App → From scratch (이름 예: shitposts98-bot, 밈 채널이 있는 워크스페이스)
 - [ ] OAuth & Permissions → Bot Token Scopes에 `chat:write`, `reactions:read` 추가 → Install to Workspace → **Bot User OAuth Token**(xoxb-…) 복사

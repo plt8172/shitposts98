@@ -46,7 +46,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Apply Slack approvals
-        # ✅/❌ reactions on review messages: approved memes move review/ → queue/.
+        # ✅/❌ reactions on review messages: approved memes move queue/review/ → queue/.
         if: env.DRY_RUN != 'true'
         continue-on-error: true
         env:
@@ -71,7 +71,7 @@ jobs:
         run: |
           git config user.name "shitposts98-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A cards queue review
+          git add -A cards queue
           git commit -qm "card: ${{ steps.make.outputs.card }}"
           git pull -q --rebase && git push -q
 
@@ -85,7 +85,7 @@ jobs:
         # Runs even when publishing failed, so the card records "failed".
         if: always() && env.DRY_RUN != 'true'
         run: |
-          git add -A cards queue review
+          git add -A cards queue
           git diff --cached --quiet && exit 0
           git commit -qm "${{ steps.make.outputs.card && format('published: {0}', steps.make.outputs.card) || 'review: apply Slack approvals' }}"
           git pull -q --rebase && git push -q

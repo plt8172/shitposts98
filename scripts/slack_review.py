@@ -1,7 +1,7 @@
 """Slack approval before a meme can be posted.
 
 Flow (config/bot.json → "approval": true):
-1. The writing task queues memes into review/ (not queue/) with
+1. The writing task queues memes into queue/review/ (not queue/ itself) with
    `queue_lines.py meme ...`.
 2. `slack_review.py render` renders a preview JPEG next to each new item, and
    the workflow pushes it so Slack can load it from raw.githubusercontent.com.
@@ -71,7 +71,7 @@ def slack_api(method: str, params: dict) -> dict:
 
 def preview_url(path: Path) -> str:
     base = common.load_config()["cards_raw_base"].rstrip("/").rsplit("/", 1)[0]
-    return f"{base}/review/{path.with_suffix('.jpg').name}"
+    return f"{base}/queue/review/{path.with_suffix('.jpg').name}"
 
 
 def caption_lines(item: dict) -> str:
