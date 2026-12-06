@@ -126,6 +126,8 @@ def main() -> None:
     args = ap.parse_args()
 
     if args.cmd == "add":
+        if not common.load_config().get("text_posts", True):
+            sys.exit("text posts are off (config/bot.json text_posts=false); queue memes with `meme`.")
         rejected = 0
         for text, reason in add(args.lines):
             flat = text.replace("\n", " / ")
