@@ -1,6 +1,11 @@
 # Brainrot voice (owner's pick, 2026-12-06)
 
-The owner wants captions in brainrot / comment-section voice, not tidy
+**Seasoning, not the whole dish.** A batch written fully in this voice
+(every box "brother 😭🙏 generational 🍷 -10000 aura") was rejected as way
+too much. Use at most one slang word or one emoji cluster per meme, and many
+memes need none. The joke itself has to be funny in plain words first.
+
+The owner wants a bit of brainrot / comment-section flavor, not tidy
 "relatable" one-liners. Reference: the overwrought "Tiki Phonk" comment
 ("Hey brother 😭🙏 I gotta ask, why didn't you use Tiki Phonk this time? 🗿 …
 Brother… it becomes generational 🍷🔥 … Capiche boy?🍷").

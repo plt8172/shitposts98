@@ -80,7 +80,7 @@ take that only makes sense on that picture.** Not "relatable", not cozy.
 - **Short.** Most boxes fit 2–8 words. Cut every word the joke survives without.
 - **Specific beats generic.** "a 2am Wikipedia article about medieval spoons" beats "doing random stuff late at night".
 - **Mix templates** across a batch. No template twice in one batch, and mix the moves above.
-- **Voice: brainrot.** The owner wants comment-section brainrot energy: overwrought sincerity about tiny things, "brother 😭🙏", aura points, "generational 🍷🔥", "Capiche boy?". Read `config/brainrot.md` every run for the voice and current terms. Typos that aren't on purpose are not okay.
+- **Voice:** deadpan, short, mostly lowercase, with a light touch of brainrot (`config/brainrot.md`): at most one slang word or emoji cluster per meme. Overdoing it ("brother 😭🙏 generational 🍷 -10000 aura" in every box) was rejected as too much. Typos that aren't on purpose are not okay.
 - **Safe to post unattended:** no real named people, politics, tragedy, sexual content or slurs. Everyday brands are fine.
 - At most three emoji, and only when they add something.
 - **Self-check before queueing:** would this get a "💀" in a group chat, or a polite "lol"? Only queue the 💀 ones.
