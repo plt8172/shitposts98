@@ -52,16 +52,34 @@ and `queue_lines.py add` refuses text lines.
 
 ## The bar
 
-The page is an English, chronically online shitpost account. Run each
-candidate through these and cut anything that fails one:
+The page is an English, chronically online shitpost account. The owner's
+reference memes (2026-12-06) all work the same way: **one weird, confident
+take that only makes sense on that picture.** Not "relatable", not cozy.
 
-- **It has a turn.** The last box flips, escalates or undercuts the setup. "Relatable observation, no punchline" fails.
-- **The template does work.** The joke should fit how the format is used (its `use`), not just be a sentence pasted on a picture.
-- **New joke.** Never recreate a caption you've seen on that template.
-- **Deadpan or unhinged, not wholesome.** No motivational tone, no "we've all been there 😅" mom-page energy.
-- **Short.** Most boxes fit 2–6 words. Cut every word the joke survives without.
+### Where the joke comes from (use these moves)
+
+- **Absurd literal reading.** Name what's on the picture as if it were something else, dead serious. (A tree through a house: "think moms gonna like my treehouse?". A big puppy standing over a tiny kitten: "my 4 digit PIN protecting my 2 digit account balance".)
+- **Way too deep for something tiny.** Answer a trivial thing with nihilism or fake philosophy. ("drink water" / "for what? just to piss again" / "life is a prison". Kid caught touching wet paint: "'I' did nothing. the self doesn't exist.")
+- **Unearned confidence / delusion.** The speaker is completely sure of a terrible plan. ("they have no idea what's coming" holding a Yu-Gi-Oh card at a poker table. "is it really narcissism / what if i'm just better than everyone?")
+- **Broke.** Money jokes from someone with none. ("when i click 'confirm payment' and they take my money")
+- **Mock-corporate / AI satire.** Office and tech-bro language applied where it doesn't belong. ("how tf did they build the pyramids without Teams calls, pitch decks, or AI powered workflow optimization programs")
+- **Ironic boomer-inspirational.** Glittery Facebook-quote sincerity, slightly off. ("You Are not Fully Dressed Until You Wear A smile", "let that shi go")
+- **Unhinged comment voice.** Reads like a real, slightly unwell comment. ("i was 5 years old when 67 first started out now i'm 6 and came back to remember my childhood 🥲")
+
+### Cut anything that is
+
+- **Millennial office "relatable":** to-do lists, "quick question" meetings, Monday, coffee, procrastination, sleep schedules, "me nodding when I didn't hear". These read as safe and flat. (The first batches were mostly this; that's why they weren't funny.)
+- **An observation without a turn.** If the last box just restates the situation, cut it.
+- **Explained.** The reader should get it a half-second late. Never spell out why it's funny.
+- **The template's original caption with words swapped.**
+
+### Always
+
+- **The template does work.** Use how the format is read (its `use`), and twist it. Prefer 1–2 box templates; a single line usually lands harder than four.
+- **Short.** Most boxes fit 2–8 words. Cut every word the joke survives without.
 - **Specific beats generic.** "a 2am Wikipedia article about medieval spoons" beats "doing random stuff late at night".
-- **Mix templates** across a batch. No template twice in one batch.
-- **Clean English.** Lowercase and slang (ts, js, cuh, bro, mfs, nd) are on purpose. Typos that aren't on purpose are not.
+- **Mix templates** across a batch. No template twice in one batch, and mix the moves above.
+- **Voice:** first person, deadpan, mostly lowercase. Slang (ts, js, cuh, bro, mfs, nd, 🥀 😭 💔) on purpose, sparingly. Typos that aren't on purpose are not okay.
 - **Safe to post unattended:** no real named people, politics, tragedy, sexual content or slurs. Everyday brands are fine.
 - At most three emoji, and only when they add something.
+- **Self-check before queueing:** would this get a "💀" in a group chat, or a polite "lol"? Only queue the 💀 ones.
