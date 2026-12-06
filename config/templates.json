@@ -1,0 +1,733 @@
+{
+ "_doc": "Curated Imgflip templates. 'at' = [x, y, w, h] as fractions of the image. layout 'top' = one caption above the image. Popularity rank lives in sources/imgflip.json.",
+ "templates": {
+  "drake": {
+   "imgflip_id": "181913649",
+   "name": "Drake Hotline Bling",
+   "url": "https://i.imgflip.com/30b1gx.jpg",
+   "width": 1200,
+   "height": 1200,
+   "layout": "boxes",
+   "use": "Top = thing rejected, bottom = thing preferred (the joke is a dumb or petty preference).",
+   "style": "label",
+   "boxes": [
+    {
+     "at": [
+      0.5,
+      0,
+      0.5,
+      0.5
+     ],
+     "hint": "rejected"
+    },
+    {
+     "at": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "hint": "preferred"
+    }
+   ]
+  },
+  "two-buttons": {
+   "imgflip_id": "87743020",
+   "name": "Two Buttons",
+   "url": "https://i.imgflip.com/1g8my4.jpg",
+   "width": 600,
+   "height": 908,
+   "layout": "boxes",
+   "use": "Two equally bad/absurd options on the buttons; bottom labels the sweating person.",
+   "style": "label",
+   "boxes": [
+    {
+     "at": [
+      0.06,
+      0.06,
+      0.36,
+      0.2
+     ],
+     "hint": "option 1"
+    },
+    {
+     "at": [
+      0.5,
+      0.04,
+      0.36,
+      0.2
+     ],
+     "hint": "option 2"
+    },
+    {
+     "at": [
+      0.03,
+      0.82,
+      0.94,
+      0.16
+     ],
+     "hint": "who is choosing",
+     "style": "outline"
+    }
+   ]
+  },
+  "distracted-boyfriend": {
+   "imgflip_id": "112126428",
+   "name": "Distracted Boyfriend",
+   "url": "https://i.imgflip.com/1ur9b0.jpg",
+   "width": 1200,
+   "height": 800,
+   "layout": "boxes",
+   "use": "Boyfriend (middle) ignores what he has (right) for something shiny (left).",
+   "style": "outline",
+   "boxes": [
+    {
+     "at": [
+      0.12,
+      0.6,
+      0.34,
+      0.25
+     ],
+     "hint": "the new temptation"
+    },
+    {
+     "at": [
+      0.44,
+      0.3,
+      0.28,
+      0.22
+     ],
+     "hint": "who is tempted"
+    },
+    {
+     "at": [
+      0.7,
+      0.55,
+      0.29,
+      0.25
+     ],
+     "hint": "what he already has"
+    }
+   ]
+  },
+  "uno-draw-25": {
+   "imgflip_id": "217743513",
+   "name": "UNO Draw 25 Cards",
+   "url": "https://i.imgflip.com/3lmzyx.jpg",
+   "width": 500,
+   "height": 494,
+   "layout": "boxes",
+   "use": "Card: something a person should do; the alternative is drawing 25 cards (he'd rather draw 25). Second box labels the guy.",
+   "style": "label",
+   "boxes": [
+    {
+     "at": [
+      0.09,
+      0.18,
+      0.33,
+      0.2
+     ],
+     "hint": "the simple thing to do"
+    },
+    {
+     "at": [
+      0.52,
+      0.04,
+      0.46,
+      0.18
+     ],
+     "hint": "who refuses",
+     "style": "outline"
+    }
+   ]
+  },
+  "always-has-been": {
+   "imgflip_id": "252600902",
+   "name": "Always Has Been",
+   "url": "https://i.imgflip.com/46e43q.png",
+   "width": 960,
+   "height": 540,
+   "layout": "boxes",
+   "use": "Astronaut 1 realizes 'wait, it's all X?', astronaut 2 (gun): 'always has been'.",
+   "style": "outline",
+   "boxes": [
+    {
+     "at": [
+      0.02,
+      0.04,
+      0.55,
+      0.22
+     ],
+     "hint": "wait, it's all ___?"
+    },
+    {
+     "at": [
+      0.58,
+      0.04,
+      0.4,
+      0.2
+     ],
+     "hint": "always has been"
+    }
+   ]
+  },
+  "grus-plan": {
+   "imgflip_id": "131940431",
+   "name": "Gru's Plan",
+   "url": "https://i.imgflip.com/26jxvz.jpg",
+   "width": 700,
+   "height": 449,
+   "layout": "boxes",
+   "use": "Four-step plan on the boards; step 3 is a flaw, step 4 repeats step 3 (Gru notices).",
+   "style": "label",
+   "boxes": [
+    {
+     "at": [
+      0.29,
+      0.07,
+      0.18,
+      0.36
+     ],
+     "hint": "step 1"
+    },
+    {
+     "at": [
+      0.79,
+      0.07,
+      0.18,
+      0.36
+     ],
+     "hint": "step 2"
+    },
+    {
+     "at": [
+      0.29,
+      0.57,
+      0.18,
+      0.36
+     ],
+     "hint": "step 3: the flaw"
+    },
+    {
+     "at": [
+      0.79,
+      0.57,
+      0.18,
+      0.36
+     ],
+     "hint": "step 4: same as 3"
+    }
+   ]
+  },
+  "left-exit-12": {
+   "imgflip_id": "124822590",
+   "name": "Left Exit 12 Off Ramp",
+   "url": "https://i.imgflip.com/22bdq6.jpg",
+   "width": 804,
+   "height": 767,
+   "layout": "boxes",
+   "use": "Car swerves off the highway: straight = the sensible option, exit = the chaotic option, car = who chooses chaos.",
+   "style": "outline",
+   "boxes": [
+    {
+     "at": [
+      0.22,
+      0.1,
+      0.24,
+      0.22
+     ],
+     "hint": "sensible option"
+    },
+    {
+     "at": [
+      0.5,
+      0.1,
+      0.24,
+      0.22
+     ],
+     "hint": "chaotic option"
+    },
+    {
+     "at": [
+      0.2,
+      0.76,
+      0.6,
+      0.2
+     ],
+     "hint": "who swerves"
+    }
+   ]
+  },
+  "epic-handshake": {
+   "imgflip_id": "135256802",
+   "name": "Epic Handshake",
+   "url": "https://i.imgflip.com/28j0te.jpg",
+   "width": 900,
+   "height": 645,
+   "layout": "boxes",
+   "use": "Two very different groups (arms) agree on one thing (hands).",
+   "style": "outline",
+   "boxes": [
+    {
+     "at": [
+      0.02,
+      0.62,
+      0.36,
+      0.3
+     ],
+     "hint": "group A"
+    },
+    {
+     "at": [
+      0.62,
+      0.62,
+      0.36,
+      0.3
+     ],
+     "hint": "group B"
+    },
+    {
+     "at": [
+      0.3,
+      0.04,
+      0.4,
+      0.22
+     ],
+     "hint": "the thing they share"
+    }
+   ]
+  },
+  "disaster-girl": {
+   "imgflip_id": "97984",
+   "name": "Disaster Girl",
+   "url": "https://i.imgflip.com/23ls.jpg",
+   "width": 500,
+   "height": 375,
+   "layout": "boxes",
+   "use": "Girl smiling at a fire she clearly caused. Top: setup, bottom: punchline.",
+   "style": "outline",
+   "boxes": [
+    {
+     "at": [
+      0.02,
+      0.02,
+      0.96,
+      0.24
+     ],
+     "hint": "setup"
+    },
+    {
+     "at": [
+      0.02,
+      0.74,
+      0.96,
+      0.24
+     ],
+     "hint": "punchline"
+    }
+   ]
+  },
+  "waiting-skeleton": {
+   "imgflip_id": "4087833",
+   "name": "Waiting Skeleton",
+   "url": "https://i.imgflip.com/2fm6x.jpg",
+   "width": 298,
+   "height": 403,
+   "layout": "boxes",
+   "use": "Waiting so long you became a skeleton. Top: what you're waiting for.",
+   "style": "outline",
+   "boxes": [
+    {
+     "at": [
+      0.02,
+      0.02,
+      0.96,
+      0.22
+     ],
+     "hint": "me waiting for ___"
+    },
+    {
+     "at": [
+      0.02,
+      0.78,
+      0.96,
+      0.2
+     ],
+     "hint": "optional punchline"
+    }
+   ]
+  },
+  "woman-yelling-at-cat": {
+   "imgflip_id": "188390779",
+   "name": "Woman Yelling At Cat",
+   "url": "https://i.imgflip.com/345v97.jpg",
+   "width": 680,
+   "height": 438,
+   "layout": "boxes",
+   "use": "Left: woman yelling an accusation; right: cat's unbothered reply.",
+   "style": "outline",
+   "boxes": [
+    {
+     "at": [
+      0.02,
+      0.02,
+      0.46,
+      0.3
+     ],
+     "hint": "accusation"
+    },
+    {
+     "at": [
+      0.52,
+      0.02,
+      0.46,
+      0.3
+     ],
+     "hint": "cat's reply"
+    }
+   ]
+  },
+  "change-my-mind": {
+   "imgflip_id": "129242436",
+   "name": "Change My Mind",
+   "url": "https://i.imgflip.com/24y43o.jpg",
+   "width": 482,
+   "height": 361,
+   "layout": "boxes",
+   "use": "Text on the sign: a hot take, ending implied with 'change my mind'.",
+   "style": "label",
+   "boxes": [
+    {
+     "at": [
+      0.43,
+      0.63,
+      0.38,
+      0.13
+     ],
+     "hint": "hot take (short)"
+    }
+   ]
+  },
+  "batman-slapping-robin": {
+   "imgflip_id": "438680",
+   "name": "Batman Slapping Robin",
+   "url": "https://i.imgflip.com/9ehk.jpg",
+   "width": 400,
+   "height": 387,
+   "layout": "boxes",
+   "use": "Robin starts saying something; Batman slaps him and corrects.",
+   "style": "label",
+   "boxes": [
+    {
+     "at": [
+      0.04,
+      0.03,
+      0.4,
+      0.2
+     ],
+     "hint": "robin's take"
+    },
+    {
+     "at": [
+      0.55,
+      0.03,
+      0.42,
+      0.2
+     ],
+     "hint": "batman's correction"
+    }
+   ]
+  },
+  "one-does-not-simply": {
+   "imgflip_id": "61579",
+   "name": "One Does Not Simply",
+   "url": "https://i.imgflip.com/1bij.jpg",
+   "width": 568,
+   "height": 335,
+   "layout": "boxes",
+   "use": "'One does not simply' + an everyday thing that is weirdly hard.",
+   "style": "outline",
+   "boxes": [
+    {
+     "at": [
+      0.02,
+      0.02,
+      0.96,
+      0.22
+     ],
+     "hint": "one does not simply"
+    },
+    {
+     "at": [
+      0.02,
+      0.76,
+      0.96,
+      0.22
+     ],
+     "hint": "the hard everyday thing"
+    }
+   ]
+  },
+  "mocking-spongebob": {
+   "imgflip_id": "102156234",
+   "name": "Mocking Spongebob",
+   "url": "https://i.imgflip.com/1otk96.jpg",
+   "width": 502,
+   "height": 353,
+   "layout": "boxes",
+   "use": "Top: something someone says; bottom: same line in aLtErNaTiNg CaPs mocking it.",
+   "style": "outline",
+   "boxes": [
+    {
+     "at": [
+      0.02,
+      0.02,
+      0.96,
+      0.24
+     ],
+     "hint": "what they said"
+    },
+    {
+     "at": [
+      0.02,
+      0.74,
+      0.96,
+      0.24
+     ],
+     "hint": "mocking version"
+    }
+   ]
+  },
+  "is-this-a-pigeon": {
+   "imgflip_id": "100777631",
+   "name": "Is This A Pigeon",
+   "url": "https://i.imgflip.com/1o00in.jpg",
+   "width": 1587,
+   "height": 1425,
+   "layout": "boxes",
+   "use": "Guy misidentifies the butterfly. Butterfly = the thing, guy = who, bottom = 'is this ___?'.",
+   "style": "outline",
+   "boxes": [
+    {
+     "at": [
+      0.55,
+      0.04,
+      0.43,
+      0.2
+     ],
+     "hint": "the thing"
+    },
+    {
+     "at": [
+      0.02,
+      0.35,
+      0.45,
+      0.16
+     ],
+     "hint": "who"
+    },
+    {
+     "at": [
+      0.02,
+      0.8,
+      0.96,
+      0.18
+     ],
+     "hint": "is this ___?"
+    }
+   ]
+  },
+  "expanding-brain": {
+   "imgflip_id": "93895088",
+   "name": "Expanding Brain",
+   "url": "https://i.imgflip.com/1jwhww.jpg",
+   "width": 857,
+   "height": 1202,
+   "layout": "boxes",
+   "use": "Four escalating ideas, each 'smarter' (actually dumber/more unhinged) than the last.",
+   "style": "label",
+   "boxes": [
+    {
+     "at": [
+      0.02,
+      0.01,
+      0.46,
+      0.23
+     ],
+     "hint": "normal"
+    },
+    {
+     "at": [
+      0.02,
+      0.26,
+      0.46,
+      0.23
+     ],
+     "hint": "clever"
+    },
+    {
+     "at": [
+      0.02,
+      0.51,
+      0.46,
+      0.23
+     ],
+     "hint": "galaxy brain"
+    },
+    {
+     "at": [
+      0.02,
+      0.76,
+      0.46,
+      0.23
+     ],
+     "hint": "transcendent nonsense"
+    }
+   ]
+  },
+  "buff-doge-vs-cheems": {
+   "imgflip_id": "247375501",
+   "name": "Buff Doge vs. Cheems",
+   "url": "https://i.imgflip.com/43a45p.png",
+   "width": 937,
+   "height": 720,
+   "layout": "boxes",
+   "use": "Left (buff doge): strong past/alt version; right (cheems): weak present version.",
+   "style": "label",
+   "boxes": [
+    {
+     "at": [
+      0.02,
+      0.01,
+      0.5,
+      0.18
+     ],
+     "hint": "strong version"
+    },
+    {
+     "at": [
+      0.55,
+      0.3,
+      0.43,
+      0.2
+     ],
+     "hint": "weak version"
+    }
+   ]
+  },
+  "tuxedo-pooh": {
+   "imgflip_id": "178591752",
+   "name": "Tuxedo Winnie The Pooh",
+   "url": "https://i.imgflip.com/2ybua0.png",
+   "width": 800,
+   "height": 582,
+   "layout": "boxes",
+   "use": "Top: the normal way to say/do it; bottom: the fancy, overly formal way.",
+   "style": "label",
+   "boxes": [
+    {
+     "at": [
+      0.52,
+      0.02,
+      0.46,
+      0.46
+     ],
+     "hint": "normal"
+    },
+    {
+     "at": [
+      0.52,
+      0.52,
+      0.46,
+      0.46
+     ],
+     "hint": "fancy"
+    }
+   ]
+  },
+  "spiderman-pointing": {
+   "imgflip_id": "110133729",
+   "name": "spiderman pointing at spiderman",
+   "url": "https://i.imgflip.com/1tkjq9.jpg",
+   "width": 800,
+   "height": 450,
+   "layout": "boxes",
+   "use": "Two things that are the same accusing each other.",
+   "style": "outline",
+   "boxes": [
+    {
+     "at": [
+      0.02,
+      0.68,
+      0.46,
+      0.3
+     ],
+     "hint": "thing A"
+    },
+    {
+     "at": [
+      0.52,
+      0.68,
+      0.46,
+      0.3
+     ],
+     "hint": "thing B"
+    }
+   ]
+  },
+  "this-is-fine": {
+   "imgflip_id": "55311130",
+   "name": "This Is Fine",
+   "url": "https://i.imgflip.com/wxica.jpg",
+   "width": 580,
+   "height": 282,
+   "layout": "top",
+   "use": "Caption above: a situation where everything is going wrong and you pretend it's fine."
+  },
+  "surprised-pikachu": {
+   "imgflip_id": "155067746",
+   "name": "Surprised Pikachu",
+   "url": "https://i.imgflip.com/2kbn1e.jpg",
+   "width": 1893,
+   "height": 1893,
+   "layout": "top",
+   "use": "Caption above: an obvious cause, then shock at the obvious result."
+  },
+  "monkey-puppet": {
+   "imgflip_id": "148909805",
+   "name": "Monkey Puppet",
+   "url": "https://i.imgflip.com/2gnnjh.jpg",
+   "width": 923,
+   "height": 768,
+   "layout": "top",
+   "use": "Caption above: an awkward moment where you look away and pretend nothing happened."
+  },
+  "squidward-window": {
+   "imgflip_id": "67452763",
+   "name": "Squidward window",
+   "url": "https://i.imgflip.com/145qvv.jpg",
+   "width": 598,
+   "height": 420,
+   "layout": "top",
+   "use": "Caption above: watching others have fun while you're stuck."
+  },
+  "absolute-cinema": {
+   "imgflip_id": "505705955",
+   "name": "Absolute Cinema",
+   "url": "https://i.imgflip.com/8d317n.png",
+   "width": 936,
+   "height": 725,
+   "layout": "top",
+   "use": "Caption above: something tiny or dumb treated as a masterpiece."
+  },
+  "roll-safe": {
+   "imgflip_id": "89370399",
+   "name": "Roll Safe Think About It",
+   "url": "https://i.imgflip.com/1h7in3.jpg",
+   "width": 702,
+   "height": 395,
+   "layout": "top",
+   "use": "Caption above: a terrible 'big brain' life hack."
+  }
+ }
+}

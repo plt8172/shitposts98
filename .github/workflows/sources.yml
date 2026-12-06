@@ -46,6 +46,18 @@ jobs:
                   sheet.paste(im, (x, y+30)); d.text((x+4, y+8), f.stem, fill="black")
               sheet.save(out / f"sheet-{s//20+1}.jpg", quality=80)
           PY
+      - name: Sample renders (TEMP)
+        if: github.event_name == 'push'
+        run: |
+          pip install -q -r requirements.txt && python -m playwright install --with-deps chromium >/dev/null
+          python - <<'PY'
+          import sys; sys.path.insert(0, "scripts")
+          from pathlib import Path
+          from render_meme import load_templates, render
+          for k, t in load_templates().items():
+              texts = [b.get("hint", "") for b in t.get("boxes", [])] or ["when the caption is long enough to wrap onto a second line"]
+              render(k, texts, Path("_preview/samples") / f"{k}.jpg")
+          PY
       - name: Commit
         run: |
           git config user.name "shitposts98-bot"
