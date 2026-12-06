@@ -1,0 +1,13 @@
+{
+  "id": "3d485a9b2a",
+  "date": "2026-12-07",
+  "text": "just say \"what?\" a second time\nme nodding at a sentence i didn't hear",
+  "created_at": 1796580791.357829,
+  "status": "made",
+  "llm_model": "claude (queue)",
+  "template": "uno-draw-25",
+  "texts": [
+    "just say \"what?\" a second time",
+    "me nodding at a sentence i didn't hear"
+  ]
+}
