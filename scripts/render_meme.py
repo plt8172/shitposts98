@@ -74,7 +74,7 @@ def build_html(template: dict, texts: list[str], handle: str, image_src: str | N
          text-shadow: -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000, 3px 3px 0 #000,
                       0 3px 0 #000, 0 -3px 0 #000, 3px 0 0 #000, -3px 0 0 #000; }}
   .box.label {{ color:#000; }}
-  .box span {{ overflow-wrap:anywhere; }}
+  .box span {{ overflow-wrap:normal; word-break:normal; hyphens:none; }}
   .handle {{ position:absolute; right:14px; bottom:10px; font-size:22px; color:rgba(255,255,255,.85);
             text-shadow:0 0 4px rgba(0,0,0,.8); }}
 </style></head><body><div id="frame">{top}
