@@ -12,7 +12,9 @@ Exit without making anything when:
   fails the checks) and LLM fallback is off, or every LLM line is rejected.
 
 Where the line comes from is config/bot.json → "writer":
-- "queue" (default): the oldest line Claude queued (scripts/queue_lines.py).
+- "queue" (default): the oldest item Claude queued (scripts/queue_lines.py):
+  a text line (tweet-style card, render.py) or an image meme (template +
+  captions, render_meme.py).
   With "llm_fallback": true, an empty queue falls back to the LLM API.
 - "llm": the LLM API every run (the original setup).
 
@@ -37,7 +39,7 @@ from common import (CARDS_DIR, ROOT, STOP_FILE, all_cards, load_config,
 KST = timezone(timedelta(hours=9))
 
 
-def make(llm=writer.call_llm, render=None) -> Path | None:
+def make(llm=writer.call_llm, render=None, render_meme=None) -> Path | None:
     if STOP_FILE.exists():
         print("[make] STOP file present; not posting.")
         return None
@@ -51,12 +53,16 @@ def make(llm=writer.call_llm, render=None) -> Path | None:
         return None
 
     history = [c["text"] for c in cards]
-    text, source = None, None
+    text, source, meme = None, None, None
     if cfg.get("writer", "llm") == "queue":
-        text = queue_lines.take(history, consume=not dry_run)
+        item = queue_lines.take(history, consume=not dry_run)
         source = "claude (queue)"
-        if text is None:
+        if item is None:
             print("[make] queue empty.")
+        else:
+            text = item["text"]
+            if "template" in item:
+                meme = {"template": item["template"], "texts": item["texts"]}
     if text is None and (cfg.get("writer", "llm") == "llm" or cfg.get("llm_fallback")):
         text = writer.write_post(history, llm=llm)
         source = writer.LAST_MODEL
@@ -74,14 +80,19 @@ def make(llm=writer.call_llm, render=None) -> Path | None:
     json_path = CARDS_DIR / day / f"{card_id}.json"
     jpg_path = json_path.with_suffix(".jpg")
 
-    if render is None:
-        from render import render
-    avatar = ROOT / cfg["avatar"] if cfg.get("avatar") else None
-    render(text, jpg_path, name=cfg["name"], handle=cfg["handle"],
-           theme=cfg["theme"], avatar=avatar)
+    if meme:
+        if render_meme is None:
+            from render_meme import render as render_meme
+        render_meme(meme["template"], meme["texts"], jpg_path, handle=cfg["handle"])
+    else:
+        if render is None:
+            from render import render
+        avatar = ROOT / cfg["avatar"] if cfg.get("avatar") else None
+        render(text, jpg_path, name=cfg["name"], handle=cfg["handle"],
+               theme=cfg["theme"], avatar=avatar)
 
     card = {"id": card_id, "date": day, "text": text, "created_at": now, "status": "made",
-            "llm_model": source}
+            "llm_model": source, **(meme or {})}
     json_path.write_text(json.dumps(card, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[make] {json_path.relative_to(ROOT) if json_path.is_relative_to(ROOT) else json_path}\n{text}")
     annotate(text, source)

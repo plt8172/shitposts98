@@ -20,7 +20,8 @@ def cards_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(make_card, "CARDS_DIR", tmp_path)
     monkeypatch.setattr(make_card, "STOP_FILE", tmp_path / "STOP")
     monkeypatch.setenv("IG_ACCESS_TOKEN", "test-token")
-    monkeypatch.setattr(common, "QUEUE_DIR", tmp_path / "queue")
+    # Outside the cards dir, like in the repo, so queued .json memes are never read as cards.
+    monkeypatch.setattr(common, "QUEUE_DIR", tmp_path.parent / f"{tmp_path.name}-queue")
     cfg = {**common.load_config(), "ig_user_id": "17841400000000000"}
     monkeypatch.setattr(publish, "load_config", lambda: cfg)
     # Most tests drive the LLM path with a stub; queue tests switch it back.
@@ -199,3 +200,52 @@ def test_queued_line_that_became_a_duplicate_is_dropped(cards_dir, monkeypatch):
         "created_at": time.time() - 9e5, "status": "published", "published_at": time.time() - 9e5}))
     assert make_card.make(render=fake_render) is None
     assert queue_lines.pending() == []
+
+
+TEMPLATES = {
+    "drake": {"layout": "boxes", "style": "label", "url": "x", "width": 10, "height": 10,
+              "boxes": [{"at": [.5, 0, .5, .5]}, {"at": [.5, .5, .5, .5]}]},
+    "this-is-fine": {"layout": "top", "url": "x", "width": 10, "height": 5},
+}
+
+
+def test_queue_meme_checks(cards_dir):
+    assert queue_lines.add_meme("drake", ["doing chores", "reorganizing my desktop icons"],
+                                templates=TEMPLATES)[1] is None
+    assert "unknown template" in queue_lines.add_meme("nope", ["x"], templates=TEMPLATES)[1]
+    assert "takes 1 to 1" in queue_lines.add_meme("this-is-fine", ["a", "b"], templates=TEMPLATES)[1]
+    assert queue_lines.add_meme("drake", ["voting", "election memes"],
+                                templates=TEMPLATES)[1].startswith("banned")
+    # Dedupe covers memes too.
+    assert queue_lines.add_meme("drake", ["doing chores", "reorganizing my desktop icons"],
+                                templates=TEMPLATES)[1] is not None
+    assert len(queue_lines.pending()) == 1
+
+
+def test_make_renders_queued_meme_in_order(cards_dir, monkeypatch):
+    monkeypatch.setattr(make_card, "load_config",
+                        lambda: {**common.load_config(), "writer": "queue"})
+    queue_lines.add(["a plain text line about spoons"])
+    queue_lines.add_meme("drake", ["sleeping", "watching one more video about bridges"],
+                         templates=TEMPLATES)
+    calls = []
+    def fake_meme(template, texts, out, **kw):
+        calls.append((template, texts))
+        return fake_render("", out)
+    first = json.loads(make_card.make(render=fake_render, render_meme=fake_meme).read_text())
+    assert "template" not in first and not calls
+    second = json.loads(make_card.make(render=fake_render, render_meme=fake_meme).read_text())
+    assert second["template"] == "drake" and calls == [("drake", second["texts"])]
+    assert second["text"] == "sleeping\nwatching one more video about bridges"
+
+
+def test_meme_html_places_boxes():
+    from render_meme import build_html, load_templates
+    real = load_templates()
+    for key, t in real.items():
+        assert t["layout"] in ("top", "boxes") and t["url"].startswith("https://i.imgflip.com/")
+        for b in t.get("boxes", []):
+            x, y, w, h = b["at"]
+            assert 0 <= x and 0 <= y and x + w <= 1.001 and y + h <= 1.001, key
+    page = build_html(real["drake"], ["a & b", "c"], "shitposts98")
+    assert "a &amp; b" in page and page.count('class="box label"') == 2

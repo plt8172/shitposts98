@@ -14,14 +14,20 @@ Design intent:
   may have changed since it was queued). A line that fails on the way out is
   dropped rather than posted.
 
+- Image memes are queued the same way, as a .json file holding the template
+  key (config/templates.json) and one caption per box. Their captions are
+  checked as one text, so the same filters and dedupe apply.
+
 Usage (from the Claude task):
   python scripts/queue_lines.py add "line one" "nobody: / me at 3am: ..."
+  python scripts/queue_lines.py meme drake "doing it now" "doing it at 3am for no reason"
   python scripts/queue_lines.py list
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -35,11 +41,48 @@ KST = timezone(timedelta(hours=9))
 
 
 def pending() -> list[Path]:
-    return sorted(common.QUEUE_DIR.glob("*.txt"))
+    return sorted([*common.QUEUE_DIR.glob("*.txt"), *common.QUEUE_DIR.glob("*.json")])
+
+
+def read_item(path: Path) -> dict:
+    """{"text": ...} for a text post; memes add "template" and "texts"."""
+    if path.suffix == ".json":
+        item = json.loads(path.read_text(encoding="utf-8"))
+        return {**item, "text": "\n".join(item["texts"])}
+    return {"text": path.read_text(encoding="utf-8").strip()}
 
 
 def _text(path: Path) -> str:
-    return path.read_text(encoding="utf-8").strip()
+    return read_item(path)["text"]
+
+
+def _new_path(i: int, text: str, suffix: str) -> Path:
+    stamp = datetime.now(KST).strftime("%Y%m%d%H%M%S%f")  # µs: keeps add order
+    digest = hashlib.sha1(f"{time.time()}:{i}:{text}".encode()).hexdigest()[:6]
+    return common.QUEUE_DIR / f"{stamp}-{i:02d}-{digest}{suffix}"
+
+
+def add_meme(template: str, texts: list[str], templates: dict | None = None) -> tuple[str, str | None]:
+    """Queue one image meme if it passes the checks. Returns (text, rejection or None)."""
+    if templates is None:
+        from render_meme import load_templates
+        templates = load_templates()
+    texts = [writer.clean(t) for t in texts]
+    text = "\n".join(texts)
+    t = templates.get(template)
+    if t is None:
+        return text, f"unknown template {template!r} (see config/templates.json)"
+    slots = len(t.get("boxes", [])) if t.get("layout") == "boxes" else 1
+    if not texts or len(texts) > slots or not all(texts):
+        return text, f"{template} takes 1 to {slots} non-empty caption(s), got {len(texts)}"
+    history = [c["text"] for c in all_cards()] + [_text(p) for p in pending()]
+    reason = writer.check(text, history)
+    if reason is None:
+        common.QUEUE_DIR.mkdir(parents=True, exist_ok=True)
+        _new_path(0, text, ".json").write_text(
+            json.dumps({"template": template, "texts": texts}, ensure_ascii=False) + "\n",
+            encoding="utf-8")
+    return text, reason
 
 
 def add(lines: list[str]) -> list[tuple[str, str | None]]:
@@ -51,26 +94,24 @@ def add(lines: list[str]) -> list[tuple[str, str | None]]:
         text = writer.clean(raw)
         reason = writer.check(text, history)
         if reason is None:
-            stamp = datetime.now(KST).strftime("%Y%m%d%H%M%S")
-            digest = hashlib.sha1(f"{time.time()}:{i}:{text}".encode()).hexdigest()[:6]
-            (common.QUEUE_DIR / f"{stamp}-{i:02d}-{digest}.txt").write_text(text + "\n", encoding="utf-8")
+            _new_path(i, text, ".txt").write_text(text + "\n", encoding="utf-8")
             history.append(text)
         results.append((text, reason))
     return results
 
 
-def take(history: list[str], consume: bool = True) -> str | None:
-    """Return the oldest queued line that still passes the checks, or None.
+def take(history: list[str], consume: bool = True) -> dict | None:
+    """Return the oldest queued item that still passes the checks, or None.
 
     With consume=False (dry run) nothing is deleted."""
     for path in pending():
-        text = _text(path)
-        reason = writer.check(text, history)
+        item = read_item(path)
+        reason = writer.check(item["text"], history)
         if consume:
             path.unlink()
         if reason is None:
-            return text
-        print(f"[queue] dropped {path.name} ({reason}): {text!r}")
+            return item
+        print(f"[queue] dropped {path.name} ({reason}): {item['text']!r}")
     return None
 
 
@@ -78,10 +119,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("add").add_argument("lines", nargs="+")
+    meme = sub.add_parser("meme")
+    meme.add_argument("template")
+    meme.add_argument("texts", nargs="+")
     sub.add_parser("list")
     args = ap.parse_args()
 
     if args.cmd == "add":
+        if not common.load_config().get("text_posts", True):
+            sys.exit("text posts are off (config/bot.json text_posts=false); queue memes with `meme`.")
         rejected = 0
         for text, reason in add(args.lines):
             flat = text.replace("\n", " / ")
@@ -92,8 +138,17 @@ def main() -> None:
                 print(f"queued: {flat}")
         print(f"[queue] {len(pending())} line(s) pending")
         sys.exit(1 if rejected else 0)
+    if args.cmd == "meme":
+        text, reason = add_meme(args.template, args.texts)
+        flat = text.replace("\n", " | ")
+        print(f"REJECTED ({reason}): {flat}" if reason else f"queued meme [{args.template}]: {flat}")
+        print(f"[queue] {len(pending())} item(s) pending")
+        sys.exit(1 if reason else 0)
     for path in pending():
-        print(f"{path.name}: {_text(path).replace(chr(10), ' / ')}")
+        item = read_item(path)
+        kind = f"[{item['template']}] " if "template" in item else ""
+        sep = " | " if kind else " / "
+        print(f"{path.name}: {kind}{item['text'].replace(chr(10), sep)}")
     print(f"[queue] {len(pending())} line(s) pending")
 
 
