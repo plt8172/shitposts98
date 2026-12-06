@@ -107,6 +107,7 @@ def render(template_key: str, texts: list[str], out: Path, handle: str = "shitpo
     from playwright.sync_api import sync_playwright
 
     t = (templates or load_templates())[template_key]
+    out = out.resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     page_file = out.with_suffix(".render.html")
     page_file.write_text(build_html(t, texts, handle, image_src), encoding="utf-8")

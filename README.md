@@ -20,6 +20,15 @@ Semifeed의 Worker는 **Slack 버튼 콜백을 받으려고** 있어요. 이 봇
 
 큐는 2일치(6줄)를 채워 둬서 예약 작업이 하루 빠져도 게시는 이어져요. 큐가 비면 아무것도 올리지 않고 Slack으로 알려요. `config/bot.json`에서 `"llm_fallback": true`로 바꾸면 큐가 빌 때 예전처럼 LLM API로 쓰고, `"writer": "llm"`으로 바꾸면 예전 방식으로 완전히 돌아가요.
 
+## 이미지 밈 (템플릿 + 우리가 쓴 문구)
+
+큐에는 텍스트 드립 말고 이미지 밈도 들어가요. 남의 밈을 퍼오는 대신 **빈 템플릿에 새 문구를 직접 얹어서** 만들어요.
+
+- `sources.yml`이 매주 월요일 Imgflip `get_memes`(무료, 키 없음)로 인기 템플릿 순위를 `sources/imgflip.json`에, Lemmy 밈 커뮤니티의 이번 주 인기 제목을 `sources/trends.json`에 저장해요. 예약 작업에는 인터넷이 없어서, 인터넷이 되는 Actions가 대신 받아 와요.
+- `config/templates.json`에 쓸 템플릿과 문구 위치(박스)를 직접 정리해 뒀어요. Imgflip은 박스 위치를 주지 않아서요. 템플릿을 늘리려면 여기에 추가하면 돼요.
+- 예약 작업이 `queue_lines.py meme <템플릿> "문구1" "문구2"`로 큐에 넣으면, 게시 때 `render_meme.py`가 템플릿 이미지를 받아 문구를 그려요. Imgflip 워터마크는 없고 오른쪽 아래에 @shitposts98이 작게 들어가요.
+- Lemmy 제목은 참고용이에요. 이미지를 내려받거나 다시 올리지 않아요.
+
 ## 한 번 실행 = 최대 1개 게시
 
 ```
@@ -49,6 +58,10 @@ scripts/queue_lines.py     드립 큐: 예약 작업이 add, 워크플로가 tak
 queue/                     게시 대기 중인 드립 (한 줄 = 한 파일)
 docs/WRITE.md              Claude 예약 작업이 매일 따르는 절차
 scripts/render.py          텍스트 → 카드 JPEG (Playwright, 폰트 내장)
+scripts/render_meme.py     템플릿 + 문구 → 이미지 밈 JPEG
+scripts/fetch_sources.py   Imgflip 인기 템플릿, Lemmy 인기 제목 받기 (sources.yml)
+config/templates.json      쓸 템플릿과 문구 박스 위치
+sources/                   매주 받아 온 템플릿 순위와 트렌드
 scripts/make_card.py       1단계: 카드 생성
 scripts/publish.py         2단계: Instagram 게시
 scripts/check_token.py     처음 한 번: 토큰 확인, Instagram 계정 ID·만료일 출력
