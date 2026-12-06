@@ -1,0 +1,13 @@
+{
+  "id": "f151eff1ae",
+  "date": "2026-12-06",
+  "text": "a full night of sleep\na 40 min video essay about a mall that closed in 2009",
+  "created_at": 1796532662.4914868,
+  "status": "made",
+  "llm_model": "claude (queue)",
+  "template": "drake",
+  "texts": [
+    "a full night of sleep",
+    "a 40 min video essay about a mall that closed in 2009"
+  ]
+}
