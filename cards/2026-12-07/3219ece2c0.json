@@ -3,7 +3,7 @@
   "date": "2026-12-07",
   "text": "start a business\nbuy 4,000 fidget spinners\nit's 2026\nit's 2026",
   "created_at": 1796649040.5170732,
-  "status": "made",
+  "status": "published",
   "llm_model": "claude (queue)",
   "template": "grus-plan",
   "texts": [
@@ -16,5 +16,8 @@
     "channel": "C0CDK9K4AV8",
     "ts": "1796639472.068219"
   },
-  "review_id": "20261207193019695596-00-89b6c4"
+  "review_id": "20261207193019695596-00-89b6c4",
+  "published_at": 1796649054.6937215,
+  "media_id": "18138365707781800",
+  "permalink": "https://www.instagram.com/p/DgpgV02F3E3/"
 }
