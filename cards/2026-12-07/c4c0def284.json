@@ -1,0 +1,20 @@
+{
+  "id": "c4c0def284",
+  "date": "2026-12-07",
+  "text": "start a business\nbuy 4,000 fidget spinners\nit's 2026\nit's 2026",
+  "created_at": 1796648963.5272727,
+  "status": "made",
+  "llm_model": "claude (queue)",
+  "template": "grus-plan",
+  "texts": [
+    "start a business",
+    "buy 4,000 fidget spinners",
+    "it's 2026",
+    "it's 2026"
+  ],
+  "slack": {
+    "channel": "C0CDK9K4AV8",
+    "ts": "1796639472.068219"
+  },
+  "review_id": "20261207193019695596-00-89b6c4"
+}
