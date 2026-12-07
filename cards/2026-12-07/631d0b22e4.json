@@ -3,7 +3,7 @@
   "date": "2026-12-07",
   "text": "washing the dishes\nletting them soak\nletting them soak for 4 days\nthe bowl is a terrarium now. his name is greg",
   "created_at": 1796620151.6687076,
-  "status": "made",
+  "status": "published",
   "llm_model": "claude (queue)",
   "template": "expanding-brain",
   "texts": [
@@ -16,5 +16,8 @@
     "channel": "C0CDK9K4AV8",
     "ts": "1796618806.394679"
   },
-  "review_id": "20261207104219597470-00-e370fd"
+  "review_id": "20261207104219597470-00-e370fd",
+  "published_at": 1796620169.106873,
+  "media_id": "18419868931088928",
+  "permalink": "https://www.instagram.com/p/DgopPbRFzOw/"
 }
