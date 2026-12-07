@@ -63,6 +63,8 @@ def make(llm=writer.call_llm, render=None, render_meme=None) -> Path | None:
             text = item["text"]
             if "template" in item:
                 meme = {"template": item["template"], "texts": item["texts"]}
+                if item.get("image"):
+                    meme["image"] = item["image"]
                 # Lets publish.py update the Slack review message (slack_review.py).
                 meme.update({k: item[k] for k in ("slack", "review_id") if item.get(k)})
     if text is None and (cfg.get("writer", "llm") == "llm" or cfg.get("llm_fallback")):
@@ -87,8 +89,8 @@ def make(llm=writer.call_llm, render=None, render_meme=None) -> Path | None:
 
     if meme:
         if render_meme is None:
-            from render_meme import render as render_meme
-        render_meme(meme["template"], meme["texts"], jpg_path, handle=cfg["handle"])
+            from render_meme import render_item as render_meme
+        render_meme(meme, jpg_path, handle=cfg["handle"])
     else:
         if render is None:
             from render import render

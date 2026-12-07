@@ -17,7 +17,13 @@ Design intent:
   overflow. Instagram only accepts aspect ratios from 4:5 to 1.91:1, so the
   final canvas is padded/shrunk into that range.
 
+- Our own images (e.g. made with an image model, see docs/CODEX.md) use the
+  same renderer: a queue item with "image" (a path in this repo) and
+  "template": "image:<layout>", where layout is one of IMAGE_LAYOUTS. The
+  image is drawn without text and we add the caption, so the words stay sharp.
+
 Usage: python scripts/render_meme.py drake "writing tests" "shipping friday" -o out.jpg
+       python scripts/render_meme.py image:bottom "aura." --image assets/generated/x.png
 """
 from __future__ import annotations
 
@@ -39,6 +45,34 @@ def load_templates() -> dict:
     return json.loads(TEMPLATES_FILE.read_text(encoding="utf-8"))["templates"]
 
 
+# Layouts for our own images ("template": "image:<layout>"). No width/height:
+# the image's own ratio is read in the browser.
+IMAGE_LAYOUTS = {
+    "top": {"layout": "top", "use": "one caption on a white band above the picture (tweet style)"},
+    "bottom": {"layout": "boxes", "style": "subtitle", "use": "one short caption on the bottom of the picture (\"aura.\")",
+               "boxes": [{"at": [0.05, 0.8, 0.9, 0.17]}]},
+    "impact": {"layout": "boxes", "style": "outline", "use": "classic top text / bottom text",
+               "boxes": [{"at": [0.03, 0.02, 0.94, 0.2]}, {"at": [0.03, 0.78, 0.94, 0.2]}]},
+    "none": {"layout": "boxes", "boxes": [], "use": "the text is already part of the picture (sign, note, screenshot)"},
+}
+IMAGE_DIR = ROOT / "assets" / "generated"
+
+
+def image_template(key: str) -> dict | None:
+    """The synthetic template for "image:<layout>", or None for other keys."""
+    if not key.startswith("image:"):
+        return None
+    return IMAGE_LAYOUTS.get(key.split(":", 1)[1])
+
+
+def render_item(item: dict, out: Path, handle: str = "shitposts98") -> Path:
+    """Render a queue item: an Imgflip template or one of our own images."""
+    if item.get("image"):
+        src = (ROOT / item["image"]).resolve()
+        return render(item["template"], item["texts"], out, handle, image_src=src.as_uri())
+    return render(item["template"], item["texts"], out, handle)
+
+
 def _box_html(text: str, box: dict, default_style: str) -> str:
     x, y, w, h = (round(v * 100, 3) for v in box["at"])
     style = box.get("style", default_style)
@@ -49,7 +83,7 @@ def _box_html(text: str, box: dict, default_style: str) -> str:
 
 def build_html(template: dict, texts: list[str], handle: str, image_src: str | None = None) -> str:
     src = image_src or template["url"]
-    ratio = template["height"] / template["width"]
+    ratio = template["height"] / template["width"] if template.get("width") else None
     layout = template.get("layout", "boxes")
     if layout == "top":
         top = f'<div class="top"><span>{html.escape(texts[0]).replace(chr(10), "<br>")}</span></div>'
@@ -66,7 +100,7 @@ def build_html(template: dict, texts: list[str], handle: str, image_src: str | N
   body {{ font-family:'CardInter','Noto Color Emoji',sans-serif; }}
   #frame {{ width:{WIDTH}px; display:flex; flex-direction:column; align-items:center; justify-content:center; }}
   .top {{ width:100%; padding:36px 44px 30px; color:#000; font-size:52px; line-height:1.25; }}
-  .art {{ position:relative; width:{WIDTH}px; height:{round(WIDTH * ratio)}px; }}
+  .art {{ position:relative; width:{WIDTH}px; height:{round(WIDTH * (ratio or 1))}px; }}
   .art img {{ width:100%; height:100%; display:block; }}
   .box {{ position:absolute; display:flex; align-items:center; justify-content:center;
          text-align:center; overflow:hidden; padding:4px; line-height:1.1; font-weight:700; }}
@@ -74,6 +108,8 @@ def build_html(template: dict, texts: list[str], handle: str, image_src: str | N
          text-shadow: -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000, 3px 3px 0 #000,
                       0 3px 0 #000, 0 -3px 0 #000, 3px 0 0 #000, -3px 0 0 #000; }}
   .box.label {{ color:#000; }}
+  .box.subtitle {{ color:#fff; font-weight:600;
+         text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 0 8px rgba(0,0,0,.6); }}
   .box span {{ overflow-wrap:normal; word-break:normal; hyphens:none; }}
   .handle {{ position:absolute; right:14px; bottom:10px; font-size:22px; color:rgba(255,255,255,.85);
             text-shadow:0 0 4px rgba(0,0,0,.8); }}
@@ -87,12 +123,15 @@ function fit(el, max, min) {{
   }}
 }}
 window.layoutMeme = () => {{
+  const img = document.querySelector('.art img');
+  const ratio = {ratio if ratio else 'img.naturalHeight / img.naturalWidth'};
+  document.querySelector('.art').style.height = Math.round({WIDTH} * ratio) + 'px';
   document.querySelectorAll('.box').forEach(b => fit(b, Math.min(80, b.clientHeight * 0.8), 18));
   const frame = document.getElementById('frame'), art = document.querySelector('.art');
   // Too tall for 4:5: shrink the image (keeping its ratio) until it fits.
   let w = {WIDTH};
   while (frame.scrollHeight > {MAX_H} && w > 400) {{
-    w -= 20; art.style.width = w + 'px'; art.style.height = Math.round(w * {ratio}) + 'px';
+    w -= 20; art.style.width = w + 'px'; art.style.height = Math.round(w * ratio) + 'px';
     document.querySelectorAll('.box').forEach(b => fit(b, Math.min(80, b.clientHeight * 0.8), 18));
   }}
   const h = Math.max({MIN_H}, Math.min({MAX_H}, frame.scrollHeight));
@@ -106,7 +145,7 @@ def render(template_key: str, texts: list[str], out: Path, handle: str = "shitpo
            templates: dict | None = None, image_src: str | None = None) -> Path:
     from playwright.sync_api import sync_playwright
 
-    t = (templates or load_templates())[template_key]
+    t = image_template(template_key) or (templates or load_templates())[template_key]
     out = out.resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     page_file = out.with_suffix(".render.html")
@@ -118,7 +157,7 @@ def render(template_key: str, texts: list[str], out: Path, handle: str = "shitpo
             page.goto(page_file.as_uri(), wait_until="networkidle")
             page.evaluate("document.fonts.ready")
             if not page.evaluate("document.querySelector('.art img').naturalWidth"):
-                raise RuntimeError(f"template image failed to load: {t['url']}")
+                raise RuntimeError(f"template image failed to load: {image_src or t.get('url')}")
             h = page.evaluate("window.layoutMeme()")
             page.screenshot(path=str(out), type="jpeg", quality=92,
                             clip={"x": 0, "y": 0, "width": WIDTH, "height": h})

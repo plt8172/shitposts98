@@ -113,8 +113,8 @@ def render(render_meme=None) -> int:
             continue
         item = read(path)
         if render_meme is None:
-            from render_meme import render as render_meme
-        render_meme(item["template"], item["texts"], jpg, handle=cfg["handle"])
+            from render_meme import render_item as render_meme
+        render_meme(item, jpg, handle=cfg["handle"])
         n += 1
     return n
 
@@ -168,8 +168,11 @@ def decide(stem: str, decision: str, user: str = "", api=slack_api) -> str:
     who = f" · <@{user}>" if user else ""
     if decision == "approve":
         common.QUEUE_DIR.mkdir(parents=True, exist_ok=True)
-        write(common.QUEUE_DIR / path.name, {"template": item["template"], "texts": item["texts"],
-                                            "slack": item.get("slack"), "review_id": stem})
+        approved = {"template": item["template"], "texts": item["texts"],
+                    "slack": item.get("slack"), "review_id": stem}
+        if item.get("image"):
+            approved["image"] = item["image"]
+        write(common.QUEUE_DIR / path.name, approved)
         log_feedback(item, "approved")
         path.unlink()  # preview JPEG stays until the meme is posted (the message still shows it)
         if item.get("slack"):
@@ -178,6 +181,8 @@ def decide(stem: str, decision: str, user: str = "", api=slack_api) -> str:
         return "approved"
     log_feedback(item, "rejected")
     path.unlink()
+    if item.get("image"):  # a rejected picture is never used again
+        (common.ROOT / item["image"]).unlink(missing_ok=True)
     path.with_suffix(".jpg").unlink(missing_ok=True)
     if item.get("slack"):
         update_message(item["slack"], item, f"❌ 반려됨{who}", None, api)
@@ -195,6 +200,8 @@ def after_publish(card: dict, ok: bool, detail: str, api=slack_api) -> None:
         update_message(slack, item, f"✅ 게시 완료 · {detail}", image, api)
         if card.get("review_id"):
             (common.REVIEW_DIR / f"{card['review_id']}.jpg").unlink(missing_ok=True)
+        if card.get("image"):  # posted; the rendered card in cards/ is the record
+            (common.ROOT / card["image"]).unlink(missing_ok=True)
     else:
         update_message(slack, item, f"⚠️ 게시 실패: {detail[:300]}",
                        preview_url(card["review_id"]) if card.get("review_id") else None, api)
