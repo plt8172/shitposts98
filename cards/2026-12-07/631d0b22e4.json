@@ -1,0 +1,20 @@
+{
+  "id": "631d0b22e4",
+  "date": "2026-12-07",
+  "text": "washing the dishes\nletting them soak\nletting them soak for 4 days\nthe bowl is a terrarium now. his name is greg",
+  "created_at": 1796620151.6687076,
+  "status": "made",
+  "llm_model": "claude (queue)",
+  "template": "expanding-brain",
+  "texts": [
+    "washing the dishes",
+    "letting them soak",
+    "letting them soak for 4 days",
+    "the bowl is a terrarium now. his name is greg"
+  ],
+  "slack": {
+    "channel": "C0CDK9K4AV8",
+    "ts": "1796618806.394679"
+  },
+  "review_id": "20261207104219597470-00-e370fd"
+}
