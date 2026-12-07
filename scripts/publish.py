@@ -72,6 +72,14 @@ def publish_image(image_url: str, caption: str, *, token: str, user_id: str, ver
     return {"media_id": media_id, "permalink": info.get("permalink")}
 
 
+def _review_message(card: dict, ok: bool, detail: str) -> None:
+    try:
+        from slack_review import after_publish
+        after_publish(card, ok, detail)
+    except Exception as exc:  # never let the Slack edit change the publish result
+        print(f"[publish] review message not updated: {exc}")
+
+
 def publish(card_path: Path, publisher=publish_image) -> dict:
     cfg = load_config()
     card = json.loads(card_path.read_text(encoding="utf-8"))
@@ -99,12 +107,14 @@ def publish(card_path: Path, publisher=publish_image) -> dict:
         hint = ("\n토큰이 만료됐거나 끊긴 것 같아요. plutofeed 앱에서 토큰을 다시 생성해 "
                 "IG_ACCESS_TOKEN secret을 바꿔주세요.") if '"code":190' in str(exc).replace(" ", "") else ""
         notify_slack(f"❌ shitposts98 publish failed: {exc}{hint}")
+        _review_message(card, False, str(exc))
         raise
 
     card.update(status="published", published_at=time.time(), **result)
     card.pop("error", None)
     save_card(card)
     notify_slack(f"✅ posted: {result.get('permalink')}\n> {card['text']}")
+    _review_message(card, True, result.get("permalink") or "")
     print(f"[publish] {result.get('permalink')}")
     return card
 

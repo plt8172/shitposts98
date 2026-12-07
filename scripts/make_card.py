@@ -63,13 +63,18 @@ def make(llm=writer.call_llm, render=None, render_meme=None) -> Path | None:
             text = item["text"]
             if "template" in item:
                 meme = {"template": item["template"], "texts": item["texts"]}
+                # Lets publish.py update the Slack review message (slack_review.py).
+                meme.update({k: item[k] for k in ("slack", "review_id") if item.get(k)})
     if text is None and (cfg.get("writer", "llm") == "llm" or cfg.get("llm_fallback")):
         text = writer.write_post(history, llm=llm)
         source = writer.LAST_MODEL
     if text is None:
-        why = ("the line queue is empty — the Claude writing task may have stopped"
-               if cfg.get("writer", "llm") == "queue" and not cfg.get("llm_fallback")
-               else "every generated line was rejected")
+        waiting = len(queue_lines.in_review())
+        if cfg.get("writer", "llm") == "queue" and not cfg.get("llm_fallback"):
+            why = (f"no approved meme in the queue ({waiting} waiting for 승인/반려 in Slack)"
+                   if waiting else "the queue is empty — the Claude writing task may have stopped")
+        else:
+            why = "every generated line was rejected"
         notify_slack(f"⚠️ shitposts98: {why}; nothing posted.")
         print(f"[make] {why}; nothing posted.")
         return None

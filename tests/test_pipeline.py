@@ -22,6 +22,10 @@ def cards_dir(tmp_path, monkeypatch):
     monkeypatch.setenv("IG_ACCESS_TOKEN", "test-token")
     # Outside the cards dir, like in the repo, so queued .json memes are never read as cards.
     monkeypatch.setattr(common, "QUEUE_DIR", tmp_path.parent / f"{tmp_path.name}-queue")
+    monkeypatch.setattr(common, "REVIEW_DIR", tmp_path.parent / f"{tmp_path.name}-review")
+    real_cfg = common.load_config()
+    # Older tests queue straight to queue/; test_approval_flow turns approval on.
+    monkeypatch.setattr(common, "load_config", lambda: {**real_cfg, "approval": False})
     cfg = {**common.load_config(), "ig_user_id": "17841400000000000"}
     monkeypatch.setattr(publish, "load_config", lambda: cfg)
     # Most tests drive the LLM path with a stub; queue tests switch it back.
@@ -249,3 +253,72 @@ def test_meme_html_places_boxes():
             assert 0 <= x and 0 <= y and x + w <= 1.001 and y + h <= 1.001, key
     page = build_html(real["drake"], ["a & b", "c"], "shitposts98")
     assert "a &amp; b" in page and page.count('class="box label"') == 2
+
+
+@pytest.fixture
+def review_dirs(cards_dir, monkeypatch):
+    cfg = {**json.loads((common.CONFIG_DIR / "bot.json").read_text()), "approval": True}
+    monkeypatch.setattr(common, "load_config", lambda: cfg)
+    return common.REVIEW_DIR
+
+
+def test_approval_flow(review_dirs, monkeypatch):
+    import slack_review as review
+    assert queue_lines.add_meme("drake", ["sleeping", "reading about medieval spoons"],
+                                templates=TEMPLATES)[1] is None
+    assert queue_lines.add_meme("drake", ["showering", "arguing with a fake person"],
+                                templates=TEMPLATES)[1] is None
+    assert len(queue_lines.in_review()) == 2 and not queue_lines.pending()
+    # Still deduped against memes in review.
+    assert queue_lines.add_meme("drake", ["sleeping", "reading about medieval spoons"],
+                                templates=TEMPLATES)[1] is not None
+
+    assert review.render(render_meme=lambda t, texts, out, **kw: fake_render("", out)) == 2
+    monkeypatch.setenv("SLACK_REVIEW_CHANNEL", "C1")
+    calls = []
+    def api(method, params):
+        calls.append((method, params))
+        return {"channel": "C1", "ts": f"1.{len(calls)}"}
+    assert review.send(api=api, wait=lambda url: None) == 2
+    first, second = [p.stem for p in queue_lines.in_review()]
+    blocks = calls[0][1]["blocks"]
+    assert "/queue/review/" in blocks[1]["image_url"]
+    buttons = blocks[2]["elements"]
+    assert [b["action_id"] for b in buttons] == ["sp98_approve", "sp98_reject"]
+    assert buttons[0]["value"] == first and review.ITEM_RE.match(first)
+    assert review.send(api=api, wait=lambda url: None) == 0  # never sent twice
+
+    calls.clear()
+    monkeypatch.setattr(review, "FEEDBACK_DIR", review_dirs.parent / "feedback")
+    assert review.decide(first, "approve", "U1", api=api) == "approved"
+    assert review.decide(first, "approve", "U1", api=api) == "missing"  # double click is a no-op
+    assert review.decide(second, "reject", api=api) == "rejected"
+    updates = [p for m, p in calls if m == "chat.update"]
+    assert len(updates) == 2 and all(b["type"] != "actions" for u in updates for b in u["blocks"])
+    assert "승인됨" in updates[0]["text"] and "반려됨" in updates[1]["text"]
+    assert not queue_lines.in_review()
+    fb = review_dirs.parent / "feedback"
+    assert (fb / "approved.txt").read_text() == "[drake] sleeping | reading about medieval spoons\n"
+    assert (fb / "rejected.txt").read_text() == "[drake] showering | arguing with a fake person\n"
+    assert [p.name for p in review_dirs.glob("*.jpg")] == [f"{first}.jpg"]  # kept until posted
+    [approved] = queue_lines.pending()
+    item = queue_lines.read_item(approved)
+    assert item["texts"] == ["sleeping", "reading about medieval spoons"] and item["review_id"] == first
+
+    # Posting carries the Slack message along and marks it done.
+    monkeypatch.setattr(make_card, "load_config", lambda: {**common.load_config(), "writer": "queue"})
+    card_path = make_card.make(render_meme=lambda t, texts, out, **kw: fake_render("", out))
+    card = json.loads(card_path.read_text())
+    assert card["slack"] == {"channel": "C1", "ts": "1.1"} and card["review_id"] == first
+    calls.clear()
+    review.after_publish(card | {"_path": str(card_path)}, True, "https://ig/p/x", api=api)
+    assert "게시 완료" in calls[0][1]["text"] and "/cards/" in calls[0][1]["blocks"][1]["image_url"]
+    assert not list(review_dirs.glob("*.jpg"))
+
+
+def test_decide_rejects_bad_input(review_dirs):
+    import slack_review as review
+    with pytest.raises(ValueError):
+        review.decide("../../etc/passwd", "approve")
+    with pytest.raises(ValueError):
+        review.decide("20261206104225219784-00-2eee3d", "delete")

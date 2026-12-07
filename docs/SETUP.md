@@ -25,12 +25,28 @@ Semifeed와 같이 쓰는 **plutofeed** 앱(Unified login)에서 @shitposts98 �
 | `LLM_API_KEY` | OpenRouter API 키 | openrouter.ai/keys. 무료 모델만 쓰니 결제 등록 없이 돼요. 다른 OpenAI 호환 API로 바꾸려면 `config/bot.json`의 `llm_api_base`·`llm_model`만 고치면 돼요 |
 | `IG_ACCESS_TOKEN` | 2단계에서 받은 plutofeed 토큰 | plutofeed 앱 → API setup with Unified login → Generate token |
 | `SLACK_WEBHOOK_URL` | 밈 채널 전용 Incoming Webhook | Slack 앱 → Incoming Webhooks → 밈 채널 선택 |
+| `SLACK_BOT_TOKEN` | 밈 채널 Slack 앱의 봇 토큰 (xoxb-…) | 5단계 |
+| `SLACK_REVIEW_CHANNEL` | 승인 메시지를 올릴 채널 ID (C…) | 5단계 |
 
 토큰 만료를 never로 받았다면 갱신할 일이 없어요. 혹시 만료되거나 끊기면 게시 실패 알림이 Slack으로 오니까, 그때 토큰만 다시 받아서 이 secret을 바꾸면 돼요.
 
 Slack은 Semifeed와 같은 워크스페이스를 쓰되, 밈 채널 전용 웹훅을 따로 만들어요. 웹훅은 지정한 채널 하나에만 글을 쓸 수 있어서 Semifeed 채널과 섞이지 않아요.
 
-## 5. 첫 실행
+## 5. Slack 승인 (게시 전 검토)
+
+새 밈은 `queue/review/`에 들어가고, Slack에 미리보기와 **[승인] [반려]** 버튼이 올라가요. 승인하면 바로 게시되고(하루 3개를 넘으면 다음 예약 시간에), 반려하면 삭제돼요. 누르는 즉시 버튼이 사라지고, 게시가 끝나면 메시지가 "게시 완료 + 링크"로 바뀌어요. 끄려면 `config/bot.json`의 `"approval"`을 `false`로 바꿔요.
+
+버튼을 누르면 Slack이 정해 둔 주소로 알려 주는데, 그 주소가 이 레포의 작은 Worker(`worker/`)예요. 지금 웹훅을 쓰는 밈 채널 Slack 앱을 그대로 쓰고, 버튼 기능만 켜면 돼요.
+
+- [ ] Cloudflare에 Worker 만들기: [`worker/README.md`](../worker/README.md) 순서대로 (Secret 3개 포함)
+- [ ] api.slack.com/apps → 밈 채널 웹훅을 만든 앱 →
+  - OAuth & Permissions → Bot Token Scopes에 `chat:write` 추가 → 상단 노란 배너의 **Reinstall** (웹훅은 그대로 유지돼요)
+  - Interactivity & Shortcuts → On → Request URL `https://shitposts98.plutofeed.workers.dev` → Save
+- [ ] 밈 채널에서 `/invite @앱이름` 하고, 채널 이름 클릭 → 맨 아래 **채널 ID**(C…) 복사
+- [ ] 이 레포 Secrets에 `SLACK_BOT_TOKEN`(xoxb 토큰), `SLACK_REVIEW_CHANNEL`(채널 ID) 추가
+- [ ] Actions → `review` → Run workflow(item 비워 두기)로 대기 중인 밈 미리보기를 보내요
+
+## 6. 첫 실행
 
 - [ ] Actions → `post` → Run workflow → **dry_run 체크한 채로** 실행해요. 실행 결과 페이지의 Artifacts에서 `dry-run-card`를 받아 봇이 쓴 드립과 카드를 확인해요. 몇 번 돌려서 톤을 보고, 마음에 안 들면 `config/style_examples.txt`를 고쳐요.
 - [ ] dry_run을 끄고 한 번 실행해서 실제 게시와 Slack 알림을 확인해요.

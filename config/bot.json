@@ -7,6 +7,7 @@
   "daily_cap": 3,
   "writer": "queue",
   "text_posts": false,
+  "approval": true,
   "llm_fallback": false,
   "ig_user_id": "17841434195965638",
   "ig_api_version": "v26.0",

@@ -71,6 +71,7 @@ jobs:
         if: env.DRY_RUN != 'true' && steps.make.outputs.card != ''
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}   # edits the Slack review message (posted link)
         run: python scripts/publish.py "${{ steps.make.outputs.card }}"
 
       - name: Save publish result
