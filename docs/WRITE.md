@@ -67,6 +67,10 @@ take that only makes sense on that picture.** Not "relatable", not cozy.
 - **Broke.** Money jokes from someone with none. ("when i click 'confirm payment' and they take my money")
 - **Mock-corporate / AI satire.** Office and tech-bro language applied where it doesn't belong. ("how tf did they build the pyramids without Teams calls, pitch decks, or AI powered workflow optimization programs")
 - **Ironic boomer-inspirational.** Glittery Facebook-quote sincerity, slightly off. ("You Are not Fully Dressed Until You Wear A smile", "let that shi go")
+- **Official format, honest content.** Dress the punchline as a sign, rule, label, how-to step or note, and let it say the quiet truth plainly. (wikiHow "How to Succeed As an Artist" / "1. Have Rich Parents." A school "no aura farming" sticker. A lunch-box note: "DO NOT EAT MY LUNCH! I have 9 chicken wings and 3,215 Rice".)
+- **One-word verdict.** When the picture already does the work, stop at one or two words. (A baby penguin calmly sitting under a "no penguins" sign: "aura.")
+- **Fake numbers that tell the story.** Absurdly exact counts or a ratio that is the joke. ("3,215 Rice". A parent's comment with 69K likes, 5M dislikes, 3M replies.)
+- **Proud of the wrong thing.** Stock-photo seriousness refusing the obvious good option. (A man waving off a brain on a plate: "No thanks i use ai".)
 - **Unhinged comment voice.** Reads like a real, slightly unwell comment. ("i was 5 years old when 67 first started out now i'm 6 and came back to remember my childhood 🥲")
 
 ### Cut anything that is
