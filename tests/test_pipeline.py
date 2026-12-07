@@ -233,8 +233,8 @@ def test_make_renders_queued_meme_in_order(cards_dir, monkeypatch):
     queue_lines.add_meme("drake", ["sleeping", "watching one more video about bridges"],
                          templates=TEMPLATES)
     calls = []
-    def fake_meme(template, texts, out, **kw):
-        calls.append((template, texts))
+    def fake_meme(item, out, **kw):
+        calls.append((item["template"], item["texts"]))
         return fake_render("", out)
     first = json.loads(make_card.make(render=fake_render, render_meme=fake_meme).read_text())
     assert "template" not in first and not calls
@@ -273,7 +273,7 @@ def test_approval_flow(review_dirs, monkeypatch):
     assert queue_lines.add_meme("drake", ["sleeping", "reading about medieval spoons"],
                                 templates=TEMPLATES)[1] is not None
 
-    assert review.render(render_meme=lambda t, texts, out, **kw: fake_render("", out)) == 2
+    assert review.render(render_meme=lambda item, out, **kw: fake_render("", out)) == 2
     monkeypatch.setenv("SLACK_REVIEW_CHANNEL", "C1")
     calls = []
     def api(method, params):
@@ -307,7 +307,7 @@ def test_approval_flow(review_dirs, monkeypatch):
 
     # Posting carries the Slack message along and marks it done.
     monkeypatch.setattr(make_card, "load_config", lambda: {**common.load_config(), "writer": "queue"})
-    card_path = make_card.make(render_meme=lambda t, texts, out, **kw: fake_render("", out))
+    card_path = make_card.make(render_meme=lambda item, out, **kw: fake_render("", out))
     card = json.loads(card_path.read_text())
     assert card["slack"] == {"channel": "C1", "ts": "1.1"} and card["review_id"] == first
     calls.clear()
@@ -322,3 +322,44 @@ def test_decide_rejects_bad_input(review_dirs):
         review.decide("../../etc/passwd", "approve")
     with pytest.raises(ValueError):
         review.decide("20261206104225219784-00-2eee3d", "delete")
+
+
+def test_own_image_memes(review_dirs, tmp_path, monkeypatch):
+    import render_meme
+    import slack_review as review
+    monkeypatch.setattr(common, "ROOT", tmp_path)
+    monkeypatch.setattr(render_meme, "IMAGE_DIR", tmp_path / "assets" / "generated")
+    monkeypatch.setattr(review, "FEEDBACK_DIR", tmp_path / "feedback")
+    pic = tmp_path / "assets" / "generated" / "penguin.png"
+    pic.parent.mkdir(parents=True)
+    pic.write_bytes(b"\x89PNG fake")
+    outside = tmp_path / "elsewhere.png"
+    outside.write_bytes(b"x")
+
+    # Picture must exist, live in assets/generated/, and the layout must be known.
+    assert "assets/generated" in queue_lines.add_meme("image:bottom", ["aura."], image=str(outside))[1]
+    assert "needs a picture" in queue_lines.add_meme("image:bottom", ["aura."])[1]
+    assert "unknown template" in queue_lines.add_meme("image:sideways", ["aura."], image=str(pic))[1]
+    assert "only goes with" in queue_lines.add_meme("drake", ["a", "b"], templates=TEMPLATES, image=str(pic))[1]
+    assert queue_lines.add_meme("image:bottom", ["aura."], image=str(pic))[1] is None
+    [path] = queue_lines.in_review()
+    item = queue_lines.read_item(path)
+    assert item["image"] == "assets/generated/penguin.png" and item["template"] == "image:bottom"
+
+    rendered = []
+    review.render(render_meme=lambda it, out, **kw: rendered.append(it) or fake_render("", out))
+    assert rendered[0]["image"] == item["image"]
+    assert review.decide(path.stem, "approve", api=lambda m, p: {}) == "approved"
+    [approved] = queue_lines.pending()
+    assert queue_lines.read_item(approved)["image"] == item["image"]  # carried to posting
+
+    monkeypatch.setattr(make_card, "load_config", lambda: {**common.load_config(), "writer": "queue"})
+    card = json.loads(make_card.make(render_meme=lambda it, out, **kw: fake_render("", out)).read_text())
+    assert card["image"] == item["image"]
+
+
+def test_image_layout_html():
+    from render_meme import IMAGE_LAYOUTS, build_html
+    page = build_html(IMAGE_LAYOUTS["bottom"], ["aura."], "shitposts98", "file:///x.png")
+    assert 'class="box subtitle"' in page and "naturalHeight" in page
+    assert build_html(IMAGE_LAYOUTS["none"], ["DO NOT EAT"], "h", "file:///x.png").count('class="box') == 0
