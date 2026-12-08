@@ -1,0 +1,18 @@
+{
+  "id": "b14e7f8303",
+  "date": "2026-12-08",
+  "text": "you should start saving for the fut—\nTHE FUTURE ISN'T PROMISED. BUY THE SHRIMP",
+  "created_at": 1796741206.3733313,
+  "status": "made",
+  "llm_model": "claude (queue)",
+  "template": "batman-slapping-robin",
+  "texts": [
+    "you should start saving for the fut—",
+    "THE FUTURE ISN'T PROMISED. BUY THE SHRIMP"
+  ],
+  "slack": {
+    "channel": "C0CDK9K4AV8",
+    "ts": "1796725868.284329"
+  },
+  "review_id": "20261208192955382893-00-44cc7f"
+}
