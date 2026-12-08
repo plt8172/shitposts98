@@ -3,7 +3,7 @@
   "date": "2026-12-08",
   "text": "me after saying \"it's only $4\" 61 times this month",
   "created_at": 1796730675.7798822,
-  "status": "made",
+  "status": "published",
   "llm_model": "claude (queue)",
   "template": "this-is-fine",
   "texts": [
@@ -13,5 +13,8 @@
     "channel": "C0CDK9K4AV8",
     "ts": "1796639472.244899"
   },
-  "review_id": "20261207193019746316-00-e49e9a"
+  "review_id": "20261207193019746316-00-e49e9a",
+  "published_at": 1796730688.1044838,
+  "media_id": "17966762289254204",
+  "permalink": "https://www.instagram.com/p/Dgr8DKml4Yg/"
 }
