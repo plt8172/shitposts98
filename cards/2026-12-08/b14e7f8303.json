@@ -3,7 +3,7 @@
   "date": "2026-12-08",
   "text": "you should start saving for the fut—\nTHE FUTURE ISN'T PROMISED. BUY THE SHRIMP",
   "created_at": 1796741206.3733313,
-  "status": "made",
+  "status": "published",
   "llm_model": "claude (queue)",
   "template": "batman-slapping-robin",
   "texts": [
@@ -14,5 +14,8 @@
     "channel": "C0CDK9K4AV8",
     "ts": "1796725868.284329"
   },
-  "review_id": "20261208192955382893-00-44cc7f"
+  "review_id": "20261208192955382893-00-44cc7f",
+  "published_at": 1796741222.1287673,
+  "media_id": "17906693145370711",
+  "permalink": "https://www.instagram.com/p/DgsQIyQl678/"
 }
