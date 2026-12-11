@@ -26,3 +26,4 @@
 [is-this-a-pigeon] a clanker saying "great question!" | me | is this friendship?
 [roll-safe] never open your bank app. the money is in superposition
 [tuxedo-pooh] i ate the whole cake alone | i took full ownership of the cake, end to end
+[monkey-puppet] when the teacher reads your essay out loud and it starts with "Certainly! Here's a 500 word essay"
