@@ -1,0 +1,17 @@
+{
+  "id": "fa8a5f7a15",
+  "date": "2026-12-13",
+  "text": "i'm not lost. the road is wrong",
+  "created_at": 1797089109.1852028,
+  "status": "made",
+  "llm_model": "claude (queue)",
+  "template": "change-my-mind",
+  "texts": [
+    "i'm not lost. the road is wrong"
+  ],
+  "slack": {
+    "channel": "C0CDK9K4AV8",
+    "ts": "1797071457.857769"
+  },
+  "review_id": "20261212193000285677-00-291712"
+}
