@@ -12,12 +12,12 @@ image generation and queues them the same way. Both go through the same Slack
    - `config/feedback/approved.txt` and `rejected.txt` (newest lines last): the owner's verdicts. Do more of what was approved.
    - `docs/WRITE.md`: the bar, the joke moves, what to cut, and the voice. All of it applies here.
    - `config/style_examples.txt`: the owner's reference memes, described as picture → caption.
-3. **The picture is the joke.** The owner's favourites work with almost no caption: a penguin under a "no penguins" sign, a skeleton screaming in hellfire, a lunch-box note. A clever caption on a plain picture is what the template memes already do, and most of those get rejected. Aim for one of these:
-   - **Overkill reaction:** a wildly dramatic, cursed, over-rendered image (screaming skeleton in hellfire, renaissance agony, a cat in front of an explosion, a knight kneeling in the rain) for a tiny everyday pain. Caption with `top` as a short "me when…" line, or post it with `none` and no extra text. Cheap-looking, over-the-top AI art is the style here, not a flaw.
+3. **The picture carries the joke.** In the owner's favourites the picture does most of the work: a penguin under a "no penguins" sign, a lunch-box note, a skeleton screaming in hellfire under "When you watch a 'ur month ur random character memes' vid and you get a shit one". A clever caption on a plain picture is what the template memes already do, and most of those get rejected. Aim for one of these:
+   - **Overkill reaction:** a wildly dramatic, cursed, over-rendered image (screaming skeleton in hellfire, renaissance agony, a cat in front of an explosion, a knight kneeling in the rain) for a tiny, hyper-specific, very-online disappointment. Caption with `top`: "When you…" describing that exact situation, as specific as a real comment (a trend, a video format, an app moment). Cheap-looking, over-the-top AI art is the style here, not a flaw.
    - **Odd real scene:** looks like a real phone photo of something slightly wrong (an animal somewhere it shouldn't be, a sign that shouldn't exist). One or two words with `bottom`, or none.
    - **Official thing, honest content:** a sign, note, label, how-to page or screenshot whose text is the punchline (`none`).
 
-   Captions here are under ~8 words and read like a reaction, not a written joke: no setup → punchline, no wordplay.
+   Captions describe a situation; the picture is the reaction. No setup → punchline, no wordplay. Specific beats short: "when you get a shit one in a 'ur month ur random character' vid" beats "me when i'm sad".
 4. Make **3** memes, at least one of each kind above over a few days. For each:
    - Pick one joke move from WRITE.md, then think of a picture that the caption only works with: an odd real scene, a cute animal doing something, a sign or note, a stock photo taken too seriously, a fake screenshot.
    - Generate the picture **without any text in it**, unless the text is the joke (a sign, a handwritten note, a fake wikiHow page). Photo-like or plain stock-photo style works best. Square or 4:5.
