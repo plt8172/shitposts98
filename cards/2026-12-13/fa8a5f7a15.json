@@ -3,7 +3,7 @@
   "date": "2026-12-13",
   "text": "i'm not lost. the road is wrong",
   "created_at": 1797089109.1852028,
-  "status": "made",
+  "status": "published",
   "llm_model": "claude (queue)",
   "template": "change-my-mind",
   "texts": [
@@ -13,5 +13,8 @@
     "channel": "C0CDK9K4AV8",
     "ts": "1797071457.857769"
   },
-  "review_id": "20261212193000285677-00-291712"
+  "review_id": "20261212193000285677-00-291712",
+  "published_at": 1797089122.605058,
+  "media_id": "18093957698695925",
+  "permalink": "https://www.instagram.com/p/Dg2ntMuDYc3/"
 }
