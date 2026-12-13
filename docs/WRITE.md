@@ -33,7 +33,7 @@ and `queue_lines.py add` refuses text lines.
    - `sources/imgflip.json`: this week's popularity rank. Prefer high-ranked templates.
    - The last 20 posts: `cat cards/*/*.json | grep -E '"(text|template)"' | tail -40`.
      Don't repeat a premise, and don't reuse a template used in the last 5 posts.
-   - **The owner's verdicts, most important input:** `tail -40 config/feedback/approved.txt config/feedback/rejected.txt`.
+   - **The owner's verdicts, most important input:** `tail -40 config/feedback/approved.txt config/feedback/rejected.txt`. Then `config/feedback/notes.md` for the reasons behind some of them.
      Approved = write more like these. Rejected = the owner found these unfunny; don't write in that register again.
    - `config/brainrot.md`: the voice the owner wants.
    - `config/style_examples.txt`: the owner's picks. They set the tone. Never reuse or paraphrase them.
@@ -87,6 +87,7 @@ take that only makes sense on that picture.** Not "relatable", not cozy.
 - **Short.** Most boxes fit 2–8 words. Cut every word the joke survives without.
 - **Specific beats generic.** "a 2am Wikipedia article about medieval spoons" beats "doing random stuff late at night".
 - **Mix templates** across a batch. No template twice in one batch, and mix the moves above.
+- **Readable in one glance.** Every caption must be understood in about two seconds by a stranger. Be specific about a familiar situation; don't invent an unfamiliar premise the reader has to decode (rejected: "LOST SOCKS ARE NOW ELIGIBLE FOR STORE CREDIT", "when part 2 of the 14-part rug cleaning is the only one missing").
 - **Voice:** deadpan, short, mostly lowercase, with a light touch of brainrot (`config/brainrot.md`): at most one slang word or emoji cluster per meme. Overdoing it ("brother 😭🙏 generational 🍷 -10000 aura" in every box) was rejected as too much. Typos that aren't on purpose are not okay.
 - **Safe to post unattended:** no real named people, politics, tragedy, sexual content or slurs. Everyday brands are fine.
 - At most three emoji, and only when they add something.

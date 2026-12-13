@@ -10,6 +10,7 @@ image generation and queues them the same way. Both go through the same Slack
 1. `git pull` main.
 2. Read, in this order:
    - `config/feedback/approved.txt` and `rejected.txt` (newest lines last): the owner's verdicts. Do more of what was approved.
+   - `config/feedback/notes.md`: the owner's reasons behind some verdicts.
    - `docs/WRITE.md`: the bar, the joke moves, what to cut, and the voice. All of it applies here.
    - `config/style_examples.txt`: the owner's reference memes, described as picture → caption.
 3. **The picture carries the joke.** In the owner's favourites the picture does most of the work: a penguin under a "no penguins" sign, a lunch-box note, a skeleton screaming in hellfire under "When you watch a 'ur month ur random character memes' vid and you get a shit one". A clever caption on a plain picture is what the template memes already do, and most of those get rejected. Aim for one of these:
@@ -18,6 +19,7 @@ image generation and queues them the same way. Both go through the same Slack
    - **Official thing, honest content:** a sign, note, label, how-to page or screenshot whose text is the punchline (`none`).
 
    Captions describe a situation; the picture is the reaction. No setup → punchline, no wordplay. Specific beats short: "when you get a shit one in a 'ur month ur random character' vid" beats "me when i'm sad".
+   **Specific, but readable in one glance.** The situation has to be one the reader has actually lived or seen many times (a real video trend, a common app moment, a familiar chore), so they get it in about two seconds. The detail makes a familiar thing specific; it must not invent an unfamiliar premise the reader has to decode. Rejected for this: "LOST SOCKS ARE NOW ELIGIBLE FOR STORE CREDIT" (made-up policy, what's the joke?) and "when part 2 of the 14-part rug cleaning is the only one missing" (a niche video series most people don't know). Test: could a stranger explain the joke after one read? If not, rewrite in plainer words or pick a more familiar situation.
 4. Make **3** memes, at least one of each kind above over a few days. For each:
    - Pick one joke move from WRITE.md, then think of a picture that the caption only works with: an odd real scene, a cute animal doing something, a sign or note, a stock photo taken too seriously, a fake screenshot.
    - Generate the picture **without any text in it**, unless the text is the joke (a sign, a handwritten note, a fake wikiHow page). Photo-like or plain stock-photo style works best. Square or 4:5.
