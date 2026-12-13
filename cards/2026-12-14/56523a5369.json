@@ -3,7 +3,7 @@
   "date": "2026-12-14",
   "text": "getting a second opinion\nregenerating until chatgpt says i'm fine",
   "created_at": 1797175689.988175,
-  "status": "made",
+  "status": "published",
   "llm_model": "claude (queue)",
   "template": "drake",
   "texts": [
@@ -14,5 +14,8 @@
     "channel": "C0CDK9K4AV8",
     "ts": "1797157870.765159"
   },
-  "review_id": "20261213193004872894-00-5fd428"
+  "review_id": "20261213193004872894-00-5fd428",
+  "published_at": 1797175708.8739252,
+  "media_id": "18136330771696728",
+  "permalink": "https://www.instagram.com/p/Dg5M2M4DflR/"
 }
