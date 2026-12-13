@@ -1,0 +1,18 @@
+{
+  "id": "56523a5369",
+  "date": "2026-12-14",
+  "text": "getting a second opinion\nregenerating until chatgpt says i'm fine",
+  "created_at": 1797175689.988175,
+  "status": "made",
+  "llm_model": "claude (queue)",
+  "template": "drake",
+  "texts": [
+    "getting a second opinion",
+    "regenerating until chatgpt says i'm fine"
+  ],
+  "slack": {
+    "channel": "C0CDK9K4AV8",
+    "ts": "1797157870.765159"
+  },
+  "review_id": "20261213193004872894-00-5fd428"
+}
