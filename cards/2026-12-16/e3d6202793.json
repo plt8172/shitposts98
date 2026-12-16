@@ -1,0 +1,18 @@
+{
+  "id": "e3d6202793",
+  "date": "2026-12-16",
+  "text": "self checkout.",
+  "created_at": 1797392859.6555228,
+  "status": "made",
+  "llm_model": "claude (queue)",
+  "template": "image:bottom",
+  "texts": [
+    "self checkout."
+  ],
+  "image": "assets/generated/cart-goose.png",
+  "slack": {
+    "channel": "C0CDK9K4AV8",
+    "ts": "1797381826.886679"
+  },
+  "review_id": "20261216094223179448-00-68d322"
+}
