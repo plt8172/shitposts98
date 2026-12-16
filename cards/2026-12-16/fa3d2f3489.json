@@ -1,0 +1,18 @@
+{
+  "id": "fa3d2f3489",
+  "date": "2026-12-16",
+  "text": "when you refresh by accident and lose the video forever",
+  "created_at": 1797392930.7274063,
+  "status": "made",
+  "llm_model": "claude (queue)",
+  "template": "image:top",
+  "texts": [
+    "when you refresh by accident and lose the video forever"
+  ],
+  "image": "assets/generated/refresh-fairy.png",
+  "slack": {
+    "channel": "C0CDK9K4AV8",
+    "ts": "1797381826.512499"
+  },
+  "review_id": "20261216094223109414-00-e11677"
+}
