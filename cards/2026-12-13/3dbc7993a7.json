@@ -3,7 +3,7 @@
   "date": "2026-12-13",
   "text": "deep end.",
   "created_at": 1797131690.7859187,
-  "status": "made",
+  "status": "published",
   "llm_model": "claude (queue)",
   "template": "image:bottom",
   "texts": [
@@ -14,5 +14,6 @@
     "channel": "C0CDK9K4AV8",
     "ts": "1797122239.237319"
   },
-  "review_id": "20261213093559454518-00-898dab"
+  "review_id": "20261213093559454518-00-898dab",
+  "permalink": "https://www.instagram.com/p/Dg347O1EQZD/"
 }

@@ -62,10 +62,10 @@ jobs:
         run: |
           git config user.name "shitposts98-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A queue config/feedback
+          git add -A queue config/feedback assets
           git diff --cached --quiet && exit 0
           git commit -qm "review: ${{ steps.decide.outputs.result }} ${{ inputs.item }}"
-          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 3)); done
+          for i in 1 2 3 4; do { git pull -q --rebase || { git rebase --abort; false; }; } && git push -q && break; sleep $((i * 3)); done
           test -z "$(git log --oneline origin/main..HEAD)"   # fail if never pushed
       - name: Post now
         if: steps.decide.outputs.result == 'approved'
@@ -109,7 +109,7 @@ jobs:
           git add -A queue
           git diff --cached --quiet && exit 0
           git commit -qm "review: previews"
-          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 3)); done
+          for i in 1 2 3 4; do { git pull -q --rebase || { git rebase --abort; false; }; } && git push -q && break; sleep $((i * 3)); done
           test -z "$(git log --oneline origin/main..HEAD)"   # fail if never pushed
 
       - name: Send to Slack
@@ -122,5 +122,5 @@ jobs:
           git add -A queue
           git diff --cached --quiet && exit 0
           git commit -qm "review: sent to Slack"
-          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i * 3)); done
+          for i in 1 2 3 4; do { git pull -q --rebase || { git rebase --abort; false; }; } && git push -q && break; sleep $((i * 3)); done
           test -z "$(git log --oneline origin/main..HEAD)"   # fail if never pushed

@@ -1,0 +1,3 @@
+# Verdict logs are append-only; concurrent Slack clicks each append a line.
+# union merge keeps both sides instead of failing the rebase.
+config/feedback/*.txt merge=union
