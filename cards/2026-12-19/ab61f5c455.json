@@ -1,0 +1,20 @@
+{
+  "id": "ab61f5c455",
+  "date": "2026-12-19",
+  "text": "saying no\nsaying maybe\nsaying \"let me check my schedule\" and never checking\nfaking my own death",
+  "created_at": 1797676851.3740306,
+  "status": "made",
+  "llm_model": "claude (queue)",
+  "template": "expanding-brain",
+  "texts": [
+    "saying no",
+    "saying maybe",
+    "saying \"let me check my schedule\" and never checking",
+    "faking my own death"
+  ],
+  "slack": {
+    "channel": "C0CDK9K4AV8",
+    "ts": "1797676280.351709"
+  },
+  "review_id": "20261219193021941356-00-ad06b1"
+}
